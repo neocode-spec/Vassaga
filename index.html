@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vassaga — Sovereign Cryo Intelligence</title>
+  <title>Vassaga</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -11,15 +11,15 @@
   <style>
     :root {
       --void: #02040a;
-      --glass: rgba(8, 16, 30, 0.56);
-      --glass-strong: rgba(7, 14, 27, 0.82);
+      --glass: rgba(8, 17, 34, 0.58);
+      --glass-strong: rgba(6, 14, 28, 0.84);
       --silver: #e2e8f0;
       --silver-dim: #94a3b8;
       --ice: #7dd3fc;
-      --ice-bright: #bae6fd;
+      --ice-bright: #e0f2fe;
       --ice-deep: #38bdf8;
-      --border: rgba(203, 213, 225, 0.16);
-      --border-ice: rgba(125, 211, 252, 0.42);
+      --border: rgba(203, 213, 225, 0.18);
+      --border-ice: rgba(125, 211, 252, 0.45);
       --text: #f3f8ff;
       --muted: #8ca3bf;
     }
@@ -28,6 +28,7 @@
 
     html, body {
       height: 100%;
+      width: 100%;
       background: var(--void);
       color: var(--text);
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -35,7 +36,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Full-Screen Live Genshin/Cosmic Canvas */
     #cosmosCanvas {
       position: fixed;
       inset: 0;
@@ -52,81 +52,82 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     /* =====================================================
-       TOP BAR (Matches Libra spacing & corner clarity)
+       TOP BAR (Pinned cleanly — never scrolls off-screen)
        ===================================================== */
     .topbar {
-      height: 66px;
-      padding: 0 22px;
+      height: 62px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
+      z-index: 15;
     }
 
     .top-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .corner-btn {
-      width: 40px;
-      height: 40px;
+    /* Genshin-inspired Frost Diamond Crest Trigger */
+    .frost-trigger {
+      position: relative;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(10, 18, 34, 0.55);
+      border: 1px solid rgba(186, 230, 253, 0.38);
+      background: radial-gradient(circle at 30% 30%, rgba(125, 211, 252, 0.2), rgba(7, 16, 32, 0.78));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      color: var(--silver);
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: all 0.2s ease;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.24s ease;
     }
 
-    .corner-btn:hover {
-      border-color: var(--border-ice);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.26);
+    .frost-trigger svg {
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.85));
+      transition: transform 0.6s ease;
     }
 
-    .brand-title-wrap {
-      cursor: pointer;
-      user-select: none;
+    .frost-trigger:hover {
+      border-color: #ffffff;
+      box-shadow: 0 0 26px rgba(125, 211, 252, 0.5);
     }
 
+    .frost-trigger:hover svg { transform: rotate(60deg) scale(1.06); }
+
+    .brand-title-wrap { cursor: pointer; user-select: none; }
     .brand-title {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.38rem;
+      font-size: 1.4rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
       line-height: 1.05;
-      color: #ffffff;
+      background: linear-gradient(120deg, #ffffff 0%, #bae6fd 55%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
+    .brand-sub { font-size: 0.7rem; color: var(--muted); }
 
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 1px;
-    }
+    .top-right { display: flex; align-items: center; gap: 8px; }
 
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Top-Right Cryo Depth Selector (Low | Balanced | Deep | Celestial) */
     .depth-bar {
       display: inline-flex;
       align-items: center;
-      padding: 4px;
+      padding: 3px;
       border-radius: 99px;
       border: 1px solid rgba(125, 211, 252, 0.28);
-      background: rgba(8, 16, 30, 0.62);
+      background: rgba(8, 16, 30, 0.65);
       backdrop-filter: blur(18px);
       gap: 2px;
     }
@@ -136,30 +137,44 @@
       background: transparent;
       color: var(--silver-dim);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 500;
-      padding: 6px 13px;
+      padding: 5px 11px;
       border-radius: 99px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
-
     .depth-btn:hover { color: #ffffff; }
-
     .depth-btn.active {
-      background: linear-gradient(135deg, #e2e8f0 0%, #7dd3fc 55%, #38bdf8 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 55%, #38bdf8 100%);
       color: #031021;
       font-weight: 700;
-      box-shadow: 0 0 18px rgba(125, 211, 252, 0.55);
+      box-shadow: 0 0 16px rgba(125, 211, 252, 0.52);
     }
 
+    .corner-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(10, 18, 34, 0.62);
+      backdrop-filter: blur(16px);
+      color: var(--silver);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .corner-orb:hover { border-color: var(--border-ice); color: #ffffff; box-shadow: 0 0 16px rgba(125, 211, 252, 0.3); }
+
     /* =====================================================
-       MAIN WORKSPACE
+       CHAT STAGE & HERO (Responsive at ALL sizes)
        ===================================================== */
     .chat-scroll {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 0 20px;
+      padding: 4px 18px 10px;
       display: flex;
       flex-direction: column;
     }
@@ -172,26 +187,22 @@
 
     .chat-wrap {
       width: 100%;
-      max-width: 860px;
+      max-width: 840px;
       margin: 0 auto;
       flex: 1;
       display: flex;
       flex-direction: column;
     }
 
-    /* =====================================================
-       HERO CENTERPIECE + ORBITING PROMPT CHIPS
-       ===================================================== */
     .hero {
       margin: auto 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 4px 0 12px;
+      padding: 6px 0 8px;
       animation: fadeSlow 0.7s ease;
     }
-
     @keyframes fadeSlow {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -199,18 +210,17 @@
 
     .orbit-stage {
       position: relative;
-      width: min(640px, 94vw);
-      height: 235px;
+      width: min(620px, 92vw);
+      height: clamp(165px, 28dvh, 225px);
       display: grid;
       place-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
-    /* Giant Radiant Ice-Flake Emblem */
     .cryo-hero-emblem {
       position: relative;
-      width: 146px;
-      height: 146px;
+      width: clamp(96px, 16dvh, 138px);
+      height: clamp(96px, 16dvh, 138px);
       display: grid;
       place-items: center;
       z-index: 2;
@@ -218,18 +228,18 @@
     }
 
     .cryo-hero-emblem svg {
-      width: 138px;
-      height: 138px;
+      width: 100%;
+      height: 100%;
       filter:
-        drop-shadow(0 0 16px rgba(186, 230, 253, 0.9))
-        drop-shadow(0 0 42px rgba(56, 189, 248, 0.55));
+        drop-shadow(0 0 14px rgba(186, 230, 253, 0.92))
+        drop-shadow(0 0 38px rgba(56, 189, 248, 0.55));
     }
 
     .cryo-floor-glow {
       position: absolute;
       bottom: -8px;
-      width: 120px;
-      height: 18px;
+      width: 110px;
+      height: 16px;
       border-radius: 50%;
       background: radial-gradient(ellipse, rgba(125, 211, 252, 0.45), transparent 72%);
       filter: blur(6px);
@@ -237,354 +247,212 @@
 
     @keyframes hoverFlake {
       0% { transform: translateY(0px) rotate(0deg); }
-      100% { transform: translateY(-8px) rotate(8deg); }
+      100% { transform: translateY(-7px) rotate(10deg); }
     }
 
-    /* Orbiting Glass Prompt Chips around the Ice Flake */
     .orbit-chip {
       position: absolute;
       z-index: 3;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 7px 13px;
       border-radius: 99px;
       background: rgba(8, 16, 30, 0.72);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(203, 213, 225, 0.22);
+      border: 1px solid rgba(203, 213, 225, 0.24);
       color: var(--ice-bright);
       font-family: inherit;
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       transition: all 0.22s ease;
     }
-
     .orbit-chip::before {
       content: "✦";
       color: var(--ice);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-shadow: 0 0 8px var(--ice);
     }
-
     .orbit-chip:hover {
-      border-color: var(--ice-bright);
-      background: rgba(56, 189, 248, 0.18);
+      border-color: #ffffff;
+      background: rgba(56, 189, 248, 0.2);
       color: #ffffff;
-      box-shadow: 0 0 22px rgba(125, 211, 252, 0.42);
+      box-shadow: 0 0 22px rgba(125, 211, 252, 0.48);
       transform: translateY(-2px) scale(1.03);
     }
 
-    .chip-1 { top: 14px; left: 10%; animation: chipBob1 4.6s ease-in-out infinite alternate; }
-    .chip-2 { top: 38px; right: 4%; animation: chipBob2 5.2s ease-in-out infinite alternate; }
-    .chip-3 { bottom: 38px; left: 2%; animation: chipBob2 4.9s ease-in-out infinite alternate; }
-    .chip-4 { bottom: 16px; right: 8%; animation: chipBob1 5.4s ease-in-out infinite alternate; }
+    .chip-1 { top: 10px; left: 8%; animation: chipBob1 4.6s ease-in-out infinite alternate; }
+    .chip-2 { top: 30px; right: 3%; animation: chipBob2 5.2s ease-in-out infinite alternate; }
+    .chip-3 { bottom: 30px; left: 2%; animation: chipBob2 4.9s ease-in-out infinite alternate; }
+    .chip-4 { bottom: 12px; right: 7%; animation: chipBob1 5.4s ease-in-out infinite alternate; }
 
-    @keyframes chipBob1 {
-      from { transform: translateY(0px); }
-      to { transform: translateY(-6px); }
-    }
-    @keyframes chipBob2 {
-      from { transform: translateY(-4px); }
-      to { transform: translateY(4px); }
-    }
+    @keyframes chipBob1 { from { transform: translateY(0px); } to { transform: translateY(-5px); } }
+    @keyframes chipBob2 { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
 
     .hero-greet {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 500;
       color: var(--silver);
-      margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      margin-bottom: 2px;
     }
 
     .hero-headline {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(2.05rem, 4.4vw, 3.1rem);
+      font-size: clamp(1.85rem, 4vw, 2.95rem);
       font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.01em;
+      line-height: 1.06;
       color: #ffffff;
     }
 
     .hero-headline .ice-accent {
-      background: linear-gradient(120deg, #e0f2fe 0%, #7dd3fc 48%, #cbd5e1 100%);
+      background: linear-gradient(120deg, #ffffff 0%, #7dd3fc 48%, #cbd5e1 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      text-shadow: 0 0 36px rgba(56, 189, 248, 0.25);
+      text-shadow: 0 0 32px rgba(56, 189, 248, 0.24);
     }
 
-    /* =====================================================
-       FROSTED GLASS CONVERSATION MESSAGES
-       ===================================================== */
+    /* Messages */
     .messages {
       display: flex;
       flex-direction: column;
-      gap: 18px;
-      padding: 14px 0 18px;
+      gap: 16px;
+      padding: 10px 0 14px;
     }
 
-    .msg {
-      display: flex;
-      gap: 13px;
-      animation: msgUp 0.26s ease;
-    }
-    @keyframes msgUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    .msg { display: flex; gap: 12px; animation: msgUp 0.25s ease; }
+    @keyframes msgUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .msg.user { justify-content: flex-end; }
     .msg.user .msg-bubble {
-      max-width: min(76%, 560px);
-      padding: 12px 17px;
-      border-radius: 20px;
+      max-width: min(78%, 540px);
+      padding: 11px 16px;
+      border-radius: 18px;
       border-bottom-right-radius: 5px;
-      background: rgba(14, 48, 86, 0.56);
+      background: rgba(14, 48, 86, 0.58);
       backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(125, 211, 252, 0.34);
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       line-height: 1.55;
       color: #f4f9ff;
       white-space: pre-wrap;
       word-break: break-word;
     }
-
     .msg.assistant { align-items: flex-start; }
-
     .bot-crest {
-      width: 30px;
-      height: 30px;
-      flex-shrink: 0;
-      margin-top: 3px;
+      width: 30px; height: 30px; flex-shrink: 0; margin-top: 3px;
       border-radius: 10px;
       background: rgba(10, 20, 38, 0.72);
       border: 1px solid var(--border-ice);
-      display: grid;
-      place-items: center;
+      display: grid; place-items: center;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
     }
-
-    .bot-crest svg {
-      width: 21px;
-      height: 21px;
-      filter: drop-shadow(0 0 6px rgba(186, 230, 253, 0.9));
-    }
-
+    .bot-crest svg { width: 20px; height: 20px; filter: drop-shadow(0 0 6px rgba(186, 230, 253, 0.9)); }
     .bot-glass {
-      flex: 1;
-      min-width: 0;
-      padding: 14px 18px;
-      border-radius: 20px;
-      border-top-left-radius: 5px;
-      background: rgba(7, 15, 29, 0.62);
+      flex: 1; min-width: 0;
+      padding: 13px 17px;
+      border-radius: 18px; border-top-left-radius: 5px;
+      background: rgba(7, 15, 29, 0.64);
       backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-
-    .bot-text {
-      font-size: 0.95rem;
-      line-height: 1.65;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .msg-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 9px;
-      opacity: 0.72;
-    }
+    .bot-text { font-size: 0.94rem; line-height: 1.62; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+    .msg-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; opacity: 0.72; }
     .bot-glass:hover .msg-actions { opacity: 1; }
-
-    .copy-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.73rem;
-      cursor: pointer;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
+    .copy-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.72rem; cursor: pointer; padding: 2px 7px; border-radius: 6px; }
     .copy-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+    .source-chip { font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--ice-bright); background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.28); padding: 2px 8px; border-radius: 99px; }
 
-    .source-chip {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      color: var(--ice-bright);
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-
-    .thinking-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 0;
-    }
+    .thinking-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
     .thinking-spin { animation: spinSlow 2.4s linear infinite; }
     @keyframes spinSlow { to { transform: rotate(360deg); } }
-
     .thinking-label {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       background: linear-gradient(90deg, var(--muted), #ffffff, var(--ice), var(--muted));
       background-size: 200% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
       animation: shimmer 1.6s linear infinite;
     }
     @keyframes shimmer { to { background-position: 200% center; } }
 
     /* =====================================================
-       SIGNATURE LIBRA-STYLE ICY-RIM COMPOSER BAR
+       COMPOSER BAR (Always pinned cleanly at bottom!)
        ===================================================== */
     .composer-dock {
-      padding: 8px 20px 14px;
+      padding: 6px 18px 12px;
       flex-shrink: 0;
+      z-index: 15;
     }
 
-    .composer-outer {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    .composer-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .composer-outer { max-width: 760px; margin: 0 auto; }
+    .composer-row { display: flex; align-items: center; gap: 10px; }
 
     .plus-orb {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
+      width: 42px; height: 42px; flex-shrink: 0;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(10, 18, 34, 0.68);
+      background: rgba(10, 18, 34, 0.72);
       backdrop-filter: blur(18px);
       color: var(--silver);
-      font-size: 1.35rem;
-      font-weight: 400;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      font-size: 1.3rem;
+      display: grid; place-items: center; cursor: pointer;
       transition: all 0.2s ease;
     }
-
-    .plus-orb:hover {
-      border-color: var(--border-ice);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(125, 211, 252, 0.3);
-      transform: rotate(90deg);
-    }
+    .plus-orb:hover { border-color: var(--border-ice); color: #ffffff; box-shadow: 0 0 18px rgba(125, 211, 252, 0.3); transform: rotate(90deg); }
 
     .icy-input-shell {
       flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 9px 8px 18px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, rgba(16, 30, 54, 0.72), rgba(7, 14, 28, 0.85));
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 8px 7px 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(16, 30, 54, 0.74), rgba(7, 14, 28, 0.88));
       backdrop-filter: blur(26px) saturate(160%);
       -webkit-backdrop-filter: blur(26px) saturate(160%);
-      border: 1px solid rgba(226, 232, 240, 0.35);
-      box-shadow:
-        0 0 26px rgba(125, 211, 252, 0.16),
-        inset 0 2px 10px rgba(224, 242, 254, 0.14),
-        inset 0 -1px 0 rgba(56, 189, 248, 0.22);
-      transition: all 0.24s ease;
+      border: 1px solid rgba(226, 232, 240, 0.36);
+      box-shadow: 0 0 24px rgba(125, 211, 252, 0.16), inset 0 2px 10px rgba(224, 242, 254, 0.14);
+      transition: all 0.22s ease;
     }
-
     .icy-input-shell:focus-within {
-      border-color: rgba(186, 230, 253, 0.78);
-      box-shadow:
-        0 0 36px rgba(56, 189, 248, 0.28),
-        inset 0 2px 14px rgba(224, 242, 254, 0.22);
+      border-color: rgba(186, 230, 253, 0.82);
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.3), inset 0 2px 14px rgba(224, 242, 254, 0.22);
     }
-
     .icy-input-shell textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      resize: none;
-      max-height: 120px;
-      padding: 6px 0;
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #ffffff; font-family: inherit; font-size: 0.94rem; line-height: 1.4;
+      resize: none; max-height: 110px; padding: 5px 0;
     }
-
     .icy-input-shell textarea::placeholder { color: #8da5c2; }
 
     .send-square {
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-      border-radius: 13px;
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.55);
       background: linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #38bdf8 100%);
-      color: #031020;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(125, 211, 252, 0.48);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      color: #031020; display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 0 18px rgba(125, 211, 252, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
+    .send-square:hover { transform: scale(1.06); box-shadow: 0 0 26px rgba(186, 230, 253, 0.78); }
 
-    .send-square:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 26px rgba(186, 230, 253, 0.78);
-    }
-
-    /* Bottom Tool Row: Web | Voice Style | Corner Model Selector */
     .tool-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      padding-left: 56px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 8px; padding-left: 52px; flex-wrap: wrap;
     }
-
     .tool-pill {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 99px;
       border: 1px solid var(--border);
-      background: rgba(8, 16, 30, 0.65);
+      background: rgba(8, 16, 30, 0.68);
       backdrop-filter: blur(16px);
-      color: var(--silver-dim);
-      font-family: inherit;
-      font-size: 0.77rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      color: var(--silver-dim); font-family: inherit; font-size: 0.75rem; font-weight: 500;
+      cursor: pointer; transition: all 0.18s ease;
     }
-
-    .tool-pill:hover {
-      border-color: var(--border-ice);
-      color: #ffffff;
-    }
-
+    .tool-pill:hover { border-color: var(--border-ice); color: #ffffff; }
     .tool-pill.active {
       border-color: rgba(125, 211, 252, 0.55);
       background: rgba(56, 189, 248, 0.16);
@@ -593,222 +461,267 @@
     }
 
     .model-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
       background: linear-gradient(135deg, #ffffff, var(--ice-deep));
       box-shadow: 0 0 8px var(--ice);
     }
-
     .model-dropdown-wrap { position: relative; }
-
     .model-menu {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 0;
-      width: 230px;
-      padding: 6px;
-      border-radius: 15px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(28px);
-      border: 1px solid var(--border-ice);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 40;
+      position: absolute; bottom: calc(100% + 8px); left: 0;
+      width: 225px; padding: 6px; border-radius: 15px;
+      background: var(--glass-strong); backdrop-filter: blur(28px);
+      border: 1px solid var(--border-ice); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
+      display: flex; flex-direction: column; gap: 4px; z-index: 40;
     }
-
-    .model-opt {
-      text-align: left;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-family: inherit;
-      cursor: pointer;
-    }
+    .model-opt { text-align: left; padding: 9px 11px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
     .model-opt:hover { background: rgba(186, 230, 253, 0.08); }
-    .model-opt.active {
-      background: rgba(125, 211, 252, 0.14);
-      border-color: rgba(125, 211, 252, 0.35);
-    }
+    .model-opt.active { background: rgba(125, 211, 252, 0.15); border-color: rgba(125, 211, 252, 0.36); }
     .model-opt-name { font-size: 0.82rem; font-weight: 600; display: flex; justify-content: space-between; }
-    .model-opt-tag { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--ice); }
-    .model-opt-desc { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+    .model-opt-tag { font-family: "JetBrains Mono", monospace; font-size: 0.65rem; color: var(--ice); }
+    .model-opt-desc { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
     .cosmic-whisper {
-      text-align: center;
-      font-size: 0.7rem;
-      color: #6b819d;
-      margin-top: 10px;
+      text-align: center; font-size: 0.68rem; color: #6c83a0; margin-top: 8px;
     }
 
     /* =====================================================
-       SLIDE-OUT FROSTED DRAWER (Hidden until clicked!)
+       SIGNATURE SEMI-FROSTFLAKE RADIAL SIDEBAR
+       (Half-Snowflake Mandala spinning slowly 360° + 7 Sharp Ice Pinnacles!)
        ===================================================== */
-    .drawer-backdrop {
+    .frost-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(1, 4, 12, 0.6);
-      backdrop-filter: blur(4px);
+      background: rgba(1, 5, 14, 0.64);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 45;
+      animation: fadeSlow 0.22s ease;
     }
 
-    .frost-drawer {
+    .semi-frost-hub {
       position: fixed;
-      top: 10px;
-      left: 10px;
-      bottom: 10px;
-      width: min(300px, calc(100vw - 20px));
-      border-radius: 22px;
-      background: rgba(7, 15, 30, 0.74);
-      backdrop-filter: blur(32px) saturate(165%);
-      -webkit-backdrop-filter: blur(32px) saturate(165%);
-      border: 1px solid var(--border-ice);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 390px;
+      height: 460px;
       z-index: 50;
+      pointer-events: none;
+      animation: hubUnfurl 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes hubUnfurl {
+      from { opacity: 0; transform: translateY(-50%) translateX(-70px) scale(0.9); }
+      to { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+    }
+
+    /* The Half-Snowflake Mandala Disc rotating 360° VERY SLOWLY */
+    .semi-mandala-wheel {
+      position: absolute;
+      left: -215px;
+      top: 50%;
+      width: 430px;
+      height: 430px;
+      margin-top: -215px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(10, 24, 48, 0.72) 55%, rgba(186, 230, 253, 0.14) 100%);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1.5px solid rgba(186, 230, 253, 0.42);
+      box-shadow: 0 0 55px rgba(56, 189, 248, 0.32), inset 0 0 36px rgba(224, 242, 254, 0.16);
+      pointer-events: auto;
+      overflow: hidden;
+    }
+
+    /* Inner 360° Ultra-Slow Spinning Ice Mandala */
+    .semi-mandala-spin {
+      position: absolute;
+      inset: 12px;
+      animation: spinWheelSlow 110s linear infinite;
+      opacity: 0.82;
+    }
+
+    @keyframes spinWheelSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .semi-mandala-spin svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.6));
+    }
+
+    /* Close crystal at the center-left core of the half-snowflake */
+    .hub-close-core {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.25), rgba(10, 24, 48, 0.85));
+      color: #ffffff;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 22px rgba(125, 211, 252, 0.55);
+      transition: transform 0.25s ease;
+    }
+    .hub-close-core:hover { transform: translateY(-50%) rotate(90deg) scale(1.08); }
+
+    /* 7 SHARP CRYSTALLINE FROST PINNACLES fanning along the Semi-Circle! */
+    .pinnacle-btn {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 22px 10px 15px;
+      /* Sharp ice-spear / crystal pinnacle silhouette! */
+      clip-path: polygon(0% 15%, 86% 0%, 100% 50%, 86% 100%, 0% 85%, 6% 50%);
+      background: linear-gradient(135deg, rgba(16, 38, 72, 0.88), rgba(7, 18, 36, 0.94));
+      border: none;
+      color: #e2e8f0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
+      transition: all 0.22s ease;
+    }
+
+    .pinnacle-btn .pin-diamond {
+      width: 6px;
+      height: 6px;
+      transform: rotate(45deg);
+      background: var(--ice);
+      box-shadow: 0 0 8px var(--ice);
+      flex-shrink: 0;
+    }
+
+    .pinnacle-btn .pin-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      color: var(--ice-bright);
+      opacity: 0.85;
+    }
+
+    .pinnacle-btn:hover,
+    .pinnacle-btn.active {
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #38bdf8 100%);
+      color: #031020;
+      filter: drop-shadow(0 0 18px rgba(186, 230, 253, 0.85));
+      transform: translateX(10px) scale(1.04);
+    }
+
+    .pinnacle-btn:hover .pin-diamond,
+    .pinnacle-btn.active .pin-diamond {
+      background: #031020;
+      box-shadow: none;
+    }
+    .pinnacle-btn:hover .pin-count,
+    .pinnacle-btn.active .pin-count {
+      color: #031020;
+    }
+
+    /* Fan angles positioned smoothly around the right semicircle */
+    .pin-1 { margin-top: -195px; left: 96px; }   /* New Thread */
+    .pin-2 { margin-top: -135px; left: 158px; }  /* Chats */
+    .pin-3 { margin-top: -72px;  left: 196px; }  /* Memories */
+    .pin-4 { margin-top: -10px;  left: 212px; }  /* Projects */
+    .pin-5 { margin-top: 52px;   left: 196px; }  /* Files */
+    .pin-6 { margin-top: 115px;  left: 158px; }  /* Secrets */
+    .pin-7 { margin-top: 175px;  left: 96px; }   /* Settings */
+
+    /* Frosted Glass Vault Panel opening beside the Semi-Frostflake */
+    .frost-vault-panel {
+      position: fixed;
+      left: 390px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(410px, calc(100vw - 410px));
+      max-height: 76dvh;
+      border-radius: 22px;
+      background: rgba(7, 16, 32, 0.84);
+      backdrop-filter: blur(30px) saturate(165%);
+      -webkit-backdrop-filter: blur(30px) saturate(165%);
+      border: 1px solid var(--border-ice);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      padding: 20px;
+      z-index: 52;
       display: flex;
       flex-direction: column;
-      padding: 16px;
       gap: 12px;
-      animation: drawerIn 0.22s ease;
+      animation: fadeSlow 0.22s ease;
     }
 
-    @keyframes drawerIn {
-      from { opacity: 0; transform: translateX(-20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; }
-    .drawer-brand {
+    .vault-head {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-family: "Cormorant Garamond", serif;
-      font-size: 1.25rem;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .vault-head h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.38rem;
       font-weight: 700;
-    }
-    .drawer-brand svg { width: 24px; height: 24px; }
-
-    .new-chat-btn {
-      width: 100%;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border-ice);
-      background: rgba(125, 211, 252, 0.12);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .new-chat-btn:hover { background: rgba(125, 211, 252, 0.22); }
-
-    .drawer-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
+      background: linear-gradient(120deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .thread-list {
+    .vault-list {
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
+      max-height: 360px;
     }
 
-    .thread-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      color: var(--silver);
-      cursor: pointer;
-    }
-    .thread-item:hover { background: rgba(255, 255, 255, 0.06); }
-    .thread-item.active { background: rgba(125, 211, 252, 0.16); color: #ffffff; }
-    .thread-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .thread-del { opacity: 0; border: none; background: transparent; color: var(--muted); cursor: pointer; }
-    .thread-item:hover .thread-del { opacity: 1; }
-
-    .drawer-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .drawer-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: none;
+    .vault-card {
+      padding: 10px 12px;
+      border-radius: 12px;
       background: rgba(255, 255, 255, 0.04);
-      color: var(--silver);
-      font-family: inherit;
-      font-size: 0.82rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      line-height: 1.45;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .drawer-btn:hover { background: rgba(186, 230, 253, 0.1); color: #ffffff; }
-    .pill-mini {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      padding: 1px 7px;
-      border-radius: 99px;
-      background: rgba(125, 211, 252, 0.16);
-      color: var(--ice-bright);
+    .vault-card:hover { border-color: var(--border-ice); background: rgba(56, 189, 248, 0.09); }
+    .vault-card.archived { opacity: 0.45; text-decoration: line-through; }
+    .vault-card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--ice);
+      margin-bottom: 4px;
     }
 
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(1, 4, 12, 0.72);
-      backdrop-filter: blur(8px);
-      z-index: 60;
-      display: grid;
-      place-items: center;
-      padding: 16px;
-    }
-    .modal-panel {
-      width: min(460px, 100%);
-      max-height: 82dvh;
-      background: rgba(8, 17, 34, 0.9);
-      backdrop-filter: blur(28px);
-      border: 1px solid var(--border-ice);
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
-    }
-    .modal-top { display: flex; align-items: center; justify-content: space-between; }
-    .modal-top h3 { font-family: "Cormorant Garamond", serif; font-size: 1.25rem; }
-    .modal-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
-    .mem-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 280px; }
-    .mem-card { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); font-size: 0.82rem; }
-    .mem-card.archived { opacity: 0.45; text-decoration: line-through; }
-    .mem-card .ts { font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--ice); margin-bottom: 3px; }
-    .field-input {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
+    .vault-form { display: flex; flex-direction: column; gap: 8px; }
+    .field-input, .field-area {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
       background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
-      color: #ffffff; font-size: 0.86rem; outline: none;
+      color: #ffffff; font-family: inherit; font-size: 0.84rem; outline: none;
     }
-    .field-input:focus { border-color: var(--ice); }
+    .field-area { resize: vertical; min-height: 68px; }
+    .field-input:focus, .field-area:focus { border-color: var(--ice); }
+
     .btn-row { display: flex; justify-content: flex-end; gap: 8px; }
     .btn-primary, .btn-secondary, .btn-danger {
-      border: none; border-radius: 10px; padding: 8px 15px;
-      font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      border: none; border-radius: 10px; padding: 8px 14px;
+      font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
     .btn-primary { background: linear-gradient(135deg, #ffffff, #7dd3fc); color: #031020; }
     .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--silver); }
@@ -816,22 +729,60 @@
 
     .hidden { display: none !important; }
 
-    /* Mobile Adaptations */
-    @media (max-width: 700px) {
-      .topbar { padding: 0 12px; }
-      .depth-btn { padding: 5px 8px; font-size: 0.72rem; }
-      .orbit-stage { height: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-      .cryo-hero-emblem { width: 104px; height: 104px; margin-bottom: 6px; }
-      .cryo-hero-emblem svg { width: 96px; height: 96px; }
-      .orbit-chip { position: static; animation: none; }
+    /* =====================================================
+       RESPONSIVE POLISH (Half-Screen & Mobile Phones)
+       ===================================================== */
+    @media (max-width: 820px) {
+      .frost-vault-panel {
+        left: 16px;
+        right: 16px;
+        width: auto;
+        top: auto;
+        bottom: 14px;
+        transform: none;
+        max-height: 62dvh;
+      }
+      .semi-frost-hub {
+        top: 32%;
+        transform: translateY(-32%) scale(0.84);
+        transform-origin: left center;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar { padding: 0 12px; height: 56px; }
+      .depth-btn { padding: 4px 7px; font-size: 0.7rem; }
+      .brand-sub { display: none; }
+      .orbit-stage {
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .cryo-hero-emblem {
+        grid-column: 1 / -1;
+        margin: 0 auto 4px;
+        width: 86px;
+        height: 86px;
+      }
+      .orbit-chip {
+        position: static;
+        animation: none;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+        padding: 7px 10px;
+        font-size: 0.73rem;
+      }
       .tool-row { padding-left: 0; }
-      .plus-orb { width: 40px; height: 40px; }
+      .plus-orb { width: 38px; height: 38px; }
       .cosmic-whisper { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Bespoke Cryo Queen Ice-Flake Emblem -->
+  <!-- Bespoke Cryo Queen Ice-Flake SVG Definition -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="cryoIceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -849,7 +800,7 @@
       </g>
       <symbol id="vassaga-flake" viewBox="0 0 100 100">
         <polygon points="50,14 81.2,32 81.2,68 50,86 18.8,68 18.8,32"
-                 fill="none" stroke="rgba(186,230,253,0.4)" stroke-width="1.2" />
+                 fill="none" stroke="rgba(186,230,253,0.42)" stroke-width="1.2" />
         <use href="#tsaritsa-arm" />
         <use href="#tsaritsa-arm" transform="rotate(60 50 50)" />
         <use href="#tsaritsa-arm" transform="rotate(120 50 50)" />
@@ -857,53 +808,66 @@
         <use href="#tsaritsa-arm" transform="rotate(240 50 50)" />
         <use href="#tsaritsa-arm" transform="rotate(300 50 50)" />
         <polygon points="50,37.5 60.8,43.8 60.8,56.2 50,62.5 39.2,56.2 39.2,43.8"
-                 fill="rgba(56,189,248,0.22)" stroke="#ffffff" stroke-width="1.8" />
+                 fill="rgba(56,189,248,0.24)" stroke="#ffffff" stroke-width="1.8" />
         <polygon points="50,43 56,50 50,57 44,50" fill="#ffffff" />
       </symbol>
     </defs>
   </svg>
 
-  <!-- Live Genshin/Cosmic Canvas (Galaxies, Planets, Orbital Rings, DNA, Atomic Stars) -->
+  <!-- Live Cosmic Canvas -->
   <canvas id="cosmosCanvas"></canvas>
 
-  <!-- Hidden Frosted Glass Drawer -->
-  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
-  <aside class="frost-drawer hidden" id="frostDrawer">
-    <div class="drawer-head">
-      <div class="drawer-brand">
+  <!-- SEMI-FROSTFLAKE RADIAL SIDEBAR (Hidden until Frost Crest is clicked!) -->
+  <div class="frost-overlay hidden" id="frostOverlay"></div>
+  <div class="semi-frost-hub hidden" id="semiFrostHub">
+    <!-- Half-Snowflake Mandala slowly spinning 360° -->
+    <div class="semi-mandala-wheel">
+      <div class="semi-mandala-spin">
         <svg><use href="#vassaga-flake" /></svg>
-        <span>Vassaga</span>
       </div>
-      <button class="corner-btn" id="closeDrawerBtn" style="width:32px;height:32px;border-radius:9px;" aria-label="Close">✕</button>
     </div>
 
-    <button class="new-chat-btn" id="newChatBtn">+ New Conversation</button>
+    <button class="hub-close-core" id="closeHubBtn" title="Close">✕</button>
 
-    <div class="drawer-label">Threads History</div>
-    <div class="thread-list" id="threadList"></div>
+    <!-- 7 Sharp Frost Pinnacles -->
+    <button class="pinnacle-btn pin-1" data-pin="new">
+      <span class="pin-diamond"></span><span>New Thread</span>
+    </button>
+    <button class="pinnacle-btn pin-2" data-pin="chats">
+      <span class="pin-diamond"></span><span>Chats</span><span class="pin-count" id="countChats">0</span>
+    </button>
+    <button class="pinnacle-btn pin-3" data-pin="memories">
+      <span class="pin-diamond"></span><span>Memories</span><span class="pin-count" id="countMemories">0</span>
+    </button>
+    <button class="pinnacle-btn pin-4" data-pin="projects">
+      <span class="pin-diamond"></span><span>Projects</span><span class="pin-count" id="countProjects">0</span>
+    </button>
+    <button class="pinnacle-btn pin-5" data-pin="files">
+      <span class="pin-diamond"></span><span>Files</span><span class="pin-count" id="countFiles">0</span>
+    </button>
+    <button class="pinnacle-btn pin-6" data-pin="secrets">
+      <span class="pin-diamond"></span><span>Secrets</span><span class="pin-count" id="countSecrets">0</span>
+    </button>
+    <button class="pinnacle-btn pin-7" data-pin="settings">
+      <span class="pin-diamond"></span><span>Settings</span>
+    </button>
+  </div>
 
-    <div class="drawer-footer">
-      <button class="drawer-btn" id="openMemoryBtn">
-        <span>Memory Vault</span>
-        <span class="pill-mini" id="memCount">0</span>
-      </button>
-      <button class="drawer-btn" id="openSettingsBtn">
-        <span>Customize &amp; Engine</span>
-        <span class="pill-mini" id="engineStatusTag">Cryo-1</span>
-      </button>
+  <!-- Vault Sub-Panel beside the Spinning Frostflake -->
+  <div class="frost-vault-panel hidden" id="vaultPanel">
+    <div class="vault-head">
+      <h3 id="vaultTitle">Past Chats</h3>
+      <button class="corner-orb" id="closeVaultBtn" style="width:30px;height:30px;">✕</button>
     </div>
-  </aside>
+    <div id="vaultBody" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;"></div>
+  </div>
 
-  <!-- Stage -->
+  <!-- Main Stage -->
   <div class="stage">
     <header class="topbar">
       <div class="top-left">
-        <button class="corner-btn" id="openDrawerBtn" title="Menu" aria-label="Open menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
+        <button class="frost-trigger" id="openHubBtn" title="Open Vassaga Frost Wheel" aria-label="Open menu">
+          <svg><use href="#vassaga-flake" /></svg>
         </button>
         <div class="brand-title-wrap" id="homeBtn">
           <div class="brand-title">Vassaga</div>
@@ -918,10 +882,10 @@
           <button class="depth-btn" data-depth="Deep">Deep</button>
           <button class="depth-btn" data-depth="Celestial">✦ Celestial</button>
         </div>
-        <button class="corner-btn" id="topSettingsBtn" title="Customize & Engine" aria-label="Settings">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-.5-2 1-2h2.5a3.5 3.5 0 0 0 3.5-3.5C21 7.5 17 3 12 3z" />
+        <button class="corner-orb" id="topSettingsBtn" title="Settings" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
         </button>
       </div>
@@ -929,17 +893,16 @@
 
     <div class="chat-scroll" id="chatScroll">
       <div class="chat-wrap">
-        <!-- Hero Fantasy Orbiting Centerpiece -->
         <div class="hero" id="hero">
           <div class="orbit-stage">
             <div class="cryo-hero-emblem">
               <svg><use href="#vassaga-flake" /></svg>
               <div class="cryo-floor-glow"></div>
             </div>
-            <button class="orbit-chip chip-1" data-msg="Help me map out a bold business strategy">Bold business strategy</button>
+            <button class="orbit-chip chip-1" data-msg="Help me shape a bold venture strategy">Bold venture strategy</button>
             <button class="orbit-chip chip-2" data-msg="Search wetin dey happen around the world today">Global live pulse</button>
             <button class="orbit-chip chip-3" data-msg="Hafa! How ur body today?">Hafa! How ur body?</button>
-            <button class="orbit-chip chip-4" data-msg="Who rules Nigeria in 2026?">Nigeria 2026 outlook</button>
+            <button class="orbit-chip chip-4" data-msg="Give me a sharp morning briefing">Morning briefing</button>
           </div>
 
           <div class="hero-greet" id="heroGreet">Good afternoon.</div>
@@ -960,14 +923,14 @@
       </div>
     </div>
 
-    <!-- Bottom Libra-Inspired Frosted Icy-Rim Composer -->
+    <!-- Bottom Icy-Rim Composer -->
     <div class="composer-dock">
       <div class="composer-outer">
         <form class="composer-row" id="chatForm">
           <button type="button" class="plus-orb" id="plusBtn" title="New Thread">+</button>
 
           <div class="icy-input-shell">
-            <textarea id="msgInput" rows="1" placeholder="Ask Vassaga to explore an idea, question, or live search..."></textarea>
+            <textarea id="msgInput" rows="1" placeholder="Ask Vassaga to explore an idea, memory, or live search..."></textarea>
             <button type="submit" class="send-square" id="sendBtn" aria-label="Send">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -988,7 +951,6 @@
             <span id="voiceLabel">Pidgin</span>
           </button>
 
-          <!-- Model Selector Pill (Right in the corner of the composer!) -->
           <div class="model-dropdown-wrap">
             <button type="button" class="tool-pill" id="modelChipBtn">
               <span class="model-dot"></span>
@@ -998,59 +960,23 @@
 
             <div class="model-menu hidden" id="modelMenu">
               <button type="button" class="model-opt active" data-model="Cryo-1">
-                <div class="model-opt-name"><span>Cryo-1</span><span class="model-opt-tag">31M</span></div>
-                <div class="model-opt-desc">Fast Threads core &amp; conversational flow</div>
+                <div class="model-opt-name"><span>Cryo-1</span><span class="model-opt-tag">CORE</span></div>
+                <div class="model-opt-desc">Fast Threads reasoning &amp; everyday dialogue</div>
               </button>
               <button type="button" class="model-opt" data-model="Cryo-1 Deep">
                 <div class="model-opt-name"><span>Cryo-1 Deep</span><span class="model-opt-tag">CELESTIAL</span></div>
-                <div class="model-opt-desc">Extended reflection &amp; web synthesis</div>
+                <div class="model-opt-desc">Extended reflection &amp; live web synthesis</div>
               </button>
             </div>
           </div>
         </div>
 
-        <p class="cosmic-whisper">✦ Forged on the Threads architecture. Test every thought against reality.</p>
+        <p class="cosmic-whisper">✦ Forged on the Threads architecture. Test every thought against the real world.</p>
       </div>
     </div>
   </div>
 
-  <!-- Memory Vault Modal -->
-  <div class="modal-overlay hidden" id="memoryModal">
-    <div class="modal-panel">
-      <div class="modal-top">
-        <h3>Memory Vault</h3>
-        <button class="corner-btn" id="closeMemoryBtn" style="width:30px;height:30px;border-radius:8px;">✕</button>
-      </div>
-      <p class="modal-sub">Stored privately on your device. Outdated corrections are archived automatically.</p>
-      <div class="mem-scroll" id="memoryList"></div>
-      <div class="btn-row">
-        <button class="btn-danger" id="clearMemBtn">Clear All</button>
-        <button class="btn-primary" id="doneMemoryBtn">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Customize & Engine Settings Modal -->
-  <div class="modal-overlay hidden" id="settingsModal">
-    <div class="modal-panel">
-      <div class="modal-top">
-        <h3>Customize &amp; Engine</h3>
-        <button class="corner-btn" id="closeSettingsBtn" style="width:30px;height:30px;border-radius:8px;">✕</button>
-      </div>
-      <p class="modal-sub">Personalize your greeting name and connect your live Cryo-1 (31M ONNX) backend URL.</p>
-      <input type="text" id="userNameInput" class="field-input" placeholder="Your name (optional, e.g. Ked)" />
-      <input type="url" id="backendUrlInput" class="field-input" placeholder="Backend URL (e.g. https://vassaga-api.onrender.com)" />
-      <div class="btn-row">
-        <button class="btn-secondary" id="resetBackendBtn">Local Mode</button>
-        <button class="btn-primary" id="saveBackendBtn">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================
-       LIVE GENSHIN COSMIC UNIVERSE RENDERER
-       (3D Planets + Ringed Ice Giant + Galaxies + Orbital Rings + DNA + Atomic Stars)
-       ===================================================== -->
+  <!-- Live Cosmic Canvas Script -->
   <script>
     (function startCosmicUniverse() {
       const canvas = document.getElementById("cosmosCanvas");
@@ -1082,7 +1008,6 @@
       });
       resize();
 
-      // 1. Twinkling Deep-Space Stars
       const stars = Array.from({ length: 240 }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -1092,7 +1017,6 @@
         ice: Math.random() > 0.35,
       }));
 
-      // 2. Spiral Galaxy Particle Points (2 swirling galaxies)
       function buildGalaxyPoints(arms, count, spread) {
         const pts = [];
         for (let i = 0; i < count; i++) {
@@ -1100,8 +1024,7 @@
           const dist = Math.pow(Math.random(), 0.75);
           const angle = (arm / arms) * Math.PI * 2 + dist * 4.4 + (Math.random() - 0.5) * spread;
           pts.push({
-            dist,
-            angle,
+            dist, angle,
             size: 0.6 + (1 - dist) * 1.5,
             alpha: (1 - dist * 0.75) * (0.35 + Math.random() * 0.5),
             silver: Math.random() > 0.5,
@@ -1112,13 +1035,9 @@
       const galaxyA = buildGalaxyPoints(2, 190, 0.55);
       const galaxyB = buildGalaxyPoints(2, 160, 0.6);
 
-      // 3. Atomic Drift Nodes
       const atomNodes = Array.from({ length: 34 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        r: 1.2 + Math.random() * 1.4,
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
       }));
 
       function drawSpaceSky() {
@@ -1137,9 +1056,7 @@
           const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
           ctx.beginPath();
           ctx.arc(px, py, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = s.ice
-            ? `rgba(186, 230, 253, ${tw * 0.85})`
-            : `rgba(241, 245, 249, ${tw * 0.78})`;
+          ctx.fillStyle = s.ice ? `rgba(186, 230, 253, ${tw * 0.85})` : `rgba(241, 245, 249, ${tw * 0.78})`;
           ctx.fill();
         }
       }
@@ -1149,7 +1066,6 @@
         ctx.translate(cx, cy);
         ctx.rotate(rotAngle);
         ctx.scale(1, tiltY);
-
         const core = ctx.createRadialGradient(0, 0, 1, 0, 0, radius * 0.42);
         core.addColorStop(0, `rgba(186, 230, 253, ${0.22 + celestialPower * 0.1})`);
         core.addColorStop(1, "rgba(56, 189, 248, 0)");
@@ -1157,17 +1073,12 @@
         ctx.beginPath();
         ctx.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
         ctx.fill();
-
         const spin = t * 0.08;
         for (const p of pts) {
           const a = p.angle + spin;
-          const x = Math.cos(a) * p.dist * radius;
-          const y = Math.sin(a) * p.dist * radius;
-          ctx.fillStyle = p.silver
-            ? `rgba(226, 232, 240, ${p.alpha})`
-            : `rgba(125, 211, 252, ${p.alpha})`;
+          ctx.fillStyle = p.silver ? `rgba(226, 232, 240, ${p.alpha})` : `rgba(125, 211, 252, ${p.alpha})`;
           ctx.beginPath();
-          ctx.arc(x, y, p.size, 0, Math.PI * 2);
+          ctx.arc(Math.cos(a) * p.dist * radius, Math.sin(a) * p.dist * radius, p.size, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -1176,8 +1087,6 @@
       function drawPlanet(cx, cy, r, c1, c2, glowColor, hasRings = false, t = 0) {
         ctx.save();
         ctx.translate(cx, cy);
-
-        // Outer atmosphere halo
         const halo = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 1.9);
         halo.addColorStop(0, glowColor);
         halo.addColorStop(1, "rgba(0,0,0,0)");
@@ -1186,7 +1095,6 @@
         ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
         ctx.fill();
 
-        // Back ring half
         if (hasRings) {
           ctx.save();
           ctx.rotate(-0.34);
@@ -1201,7 +1109,6 @@
           ctx.restore();
         }
 
-        // 3D Shaded Planet Sphere
         const sphere = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.08, 0, 0, r);
         sphere.addColorStop(0, c1);
         sphere.addColorStop(0.55, c2);
@@ -1211,17 +1118,6 @@
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle atmospheric bands clipped inside planet
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.fillStyle = "rgba(224, 242, 254, 0.08)";
-        ctx.fillRect(-r, -r * 0.35 + Math.sin(t * 0.3) * 2, r * 2, r * 0.16);
-        ctx.fillRect(-r, r * 0.12, r * 2, r * 0.12);
-        ctx.restore();
-
-        // Front ring half
         if (hasRings) {
           ctx.save();
           ctx.rotate(-0.34);
@@ -1238,12 +1134,11 @@
         ctx.restore();
       }
 
-      // Tilted Orbital Ellipses around the Hero Ice Flake (matches Libra!)
       function drawCenterOrbits(t) {
         const cx = W * 0.5 + (mouse.x - 0.5) * 14;
-        const cy = Math.min(H * 0.29, 250) + (mouse.y - 0.5) * 10;
-        const rx = Math.min(W * 0.36, 360);
-        const ry = 82;
+        const cy = Math.min(H * 0.28, 230) + (mouse.y - 0.5) * 10;
+        const rx = Math.min(W * 0.38, 350);
+        const ry = 76;
 
         ctx.save();
         ctx.translate(cx, cy);
@@ -1258,12 +1153,9 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Orbiting ice spark on the ring
           const ang = t * (i === 0 ? 0.35 : -0.48) + i * 2.4;
-          const ox = Math.cos(ang) * rx * (i === 0 ? 1 : 0.78);
-          const oy = Math.sin(ang) * ry * (i === 0 ? 1 : 0.74);
           ctx.beginPath();
-          ctx.arc(ox, oy, 2.4, 0, Math.PI * 2);
+          ctx.arc(Math.cos(ang) * rx * (i === 0 ? 1 : 0.78), Math.sin(ang) * ry * (i === 0 ? 1 : 0.74), 2.3, 0, Math.PI * 2);
           ctx.fillStyle = "#e0f2fe";
           ctx.fill();
           ctx.restore();
@@ -1271,54 +1163,41 @@
         ctx.restore();
       }
 
-      // Subtle Distant DNA Star-Ribbon & Atomic Lattice
       function drawDNAAndAtoms(t) {
-        const count = 26;
-        const amp = 26;
+        const count = 26, amp = 24;
         for (let i = 0; i < count; i++) {
           const frac = i / (count - 1);
           const x = W * 0.06 + frac * (W * 0.88);
-          const baseY = H * 0.68 + Math.sin(frac * 3 + t * 0.25) * 28;
+          const baseY = H * 0.68 + Math.sin(frac * 3 + t * 0.25) * 26;
           const ph = frac * 7 - t * 0.9;
           const y1 = baseY + Math.sin(ph) * amp;
           const y2 = baseY - Math.sin(ph) * amp;
           const d = (Math.cos(ph) + 1) * 0.5;
 
-          ctx.beginPath();
-          ctx.moveTo(x, y1);
-          ctx.lineTo(x, y2);
+          ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2);
           ctx.strokeStyle = `rgba(186, 230, 253, ${0.04 + d * 0.06})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
+          ctx.lineWidth = 0.8; ctx.stroke();
 
-          ctx.beginPath();
-          ctx.arc(x, y1, 1.3 + d * 1.4, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(125, 211, 252, ${0.14 + d * 0.35})`;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y1, 1.3 + d * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(125, 211, 252, ${0.14 + d * 0.35})`; ctx.fill();
 
-          ctx.beginPath();
-          ctx.arc(x, y2, 1.3 + (1 - d) * 1.4, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(226, 232, 240, ${0.12 + (1 - d) * 0.3})`;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y2, 1.3 + (1 - d) * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${0.12 + (1 - d) * 0.3})`; ctx.fill();
         }
 
         const mult = isThinking ? 2.6 : 1.0;
         for (let i = 0; i < atomNodes.length; i++) {
           const a = atomNodes[i];
-          a.x += a.vx * mult;
-          a.y += a.vy * mult;
+          a.x += a.vx * mult; a.y += a.vy * mult;
           if (a.x < 0 || a.x > W) a.vx *= -1;
           if (a.y < 0 || a.y > H) a.vy *= -1;
           for (let j = i + 1; j < atomNodes.length; j++) {
             const b = atomNodes[j];
             const dist = Math.hypot(a.x - b.x, a.y - b.y);
             if (dist < 115) {
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
               ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - dist / 115) * (isThinking ? 0.22 : 0.09)})`;
-              ctx.lineWidth = 0.7;
-              ctx.stroke();
+              ctx.lineWidth = 0.7; ctx.stroke();
             }
           }
         }
@@ -1328,19 +1207,13 @@
         time += isThinking ? 0.025 : 0.011;
         drawSpaceSky();
         drawStars(time);
-
-        // Two Swirling Galaxies (upper-left & lower-right, matching Libra's cosmic depth!)
         drawSpiralGalaxy(W * 0.14, H * 0.26, Math.min(W * 0.14, 145), 0.45, -0.35, galaxyA, time);
         drawSpiralGalaxy(W * 0.86, H * 0.84, Math.min(W * 0.13, 130), 0.48, 0.3, galaxyB, -time);
-
-        // Distant Frost Moon + Sapphire Ice Planet + Ringed Cryo Giant
-        drawPlanet(W * 0.52, H * 0.14, 16, "#f8fafc", "#64748b", "rgba(226,232,240,0.22)", false, time);
+        drawPlanet(W * 0.52, H * 0.14, 15, "#f8fafc", "#64748b", "rgba(226,232,240,0.22)", false, time);
         drawPlanet(W * 0.09, H * 0.74, Math.min(W * 0.05, 42), "#bae6fd", "#0369a1", "rgba(56,189,248,0.28)", false, time);
         drawPlanet(W * 0.72, H * 0.30, Math.min(W * 0.045, 38), "#f1f5f9", "#334155", "rgba(186,230,253,0.24)", true, time);
-
         drawCenterOrbits(time);
         drawDNAAndAtoms(time);
-
         requestAnimationFrame(render);
       }
       render();

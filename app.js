@@ -1,178 +1,234 @@
-// =========================================================
-// VASSAGA AI — Frontend Controller (Powered by Threads)
-// Zero-framework, pure JS + localStorage Memory + Render Ready
-// =========================================================
-
-// Leave empty ("") for Preview Mode, OR set your Render FastAPI URL once deployed!
 const DEFAULT_BACKEND_URL = "";
 
-const STORAGE_MEM_KEY = "vassaga_threads_memory_v1";
-const STORAGE_URL_KEY = "vassaga_backend_url";
+const KEY_THREADS = "vassaga_threads_sessions_v3";
+const KEY_MEM = "vassaga_device_memory_v3";
+const KEY_URL = "vassaga_backend_url";
 
 let state = {
   style: "PIDGIN",
-  loc: "Nigeria",
-  backendUrl: localStorage.getItem(STORAGE_URL_KEY) ?? DEFAULT_BACKEND_URL,
-  memories: loadMemories(),
-  history: [],
+  model: "Cryo-1",
+  backendUrl: localStorage.getItem(KEY_URL) ?? DEFAULT_BACKEND_URL,
+  threads: loadJSON(KEY_THREADS, []),
+  activeThreadId: null,
+  memories: loadJSON(KEY_MEM, []),
 };
 
-// DOM Elements
-const chatArea = document.getElementById("chatArea");
-const welcomeCard = document.getElementById("welcomeCard");
-const messagesEl = document.getElementById("messages");
-const typingEl = document.getElementById("typingIndicator");
-const typingStatus = document.getElementById("typingStatus");
-const chatForm = document.getElementById("chatForm");
-const msgInput = document.getElementById("msgInput");
-const memCountEl = document.getElementById("memCount");
-const memoryDrawer = document.getElementById("memoryDrawer");
-const memoryList = document.getElementById("memoryList");
-const backdrop = document.getElementById("backdrop");
-const settingsModal = document.getElementById("settingsModal");
-const backendUrlInput = document.getElementById("backendUrlInput");
-const modeBadge = document.getElementById("modeBadge");
-
-function loadMemories() {
+function loadJSON(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_MEM_KEY) || "[]");
+    return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
   } catch {
-    return [];
+    return fallback;
   }
+}
+
+function saveThreads() {
+  localStorage.setItem(KEY_THREADS, JSON.stringify(state.threads.slice(0, 40)));
 }
 
 function saveMemories() {
-  localStorage.setItem(STORAGE_MEM_KEY, JSON.stringify(state.memories.slice(-150)));
-  memCountEl.textContent = String(state.memories.filter((m) => m.active !== false).length);
+  localStorage.setItem(KEY_MEM, JSON.stringify(state.memories.slice(-150)));
+  document.getElementById("memCount").textContent = String(
+    state.memories.filter((m) => m.active !== false).length
+  );
 }
 
 function watNow() {
-  const now = new Date();
-  // West Africa Time (UTC+1)
-  const wat = new Date(now.getTime() + 60 * 60 * 1000);
+  const wat = new Date(Date.now() + 3600 * 1000);
   return wat.toISOString().slice(0, 16).replace("T", " ") + " WAT";
 }
 
-function setPillarActive(name, on = true) {
-  const el = document.querySelector(`.pillar[data-pillar="${name}"]`);
-  if (el) el.classList.toggle("active", on);
+// DOM Refs
+const frostDrawer = document.getElementById("frostDrawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+const threadList = document.getElementById("threadList");
+const chatScroll = document.getElementById("chatScroll");
+const hero = document.getElementById("hero");
+const messagesEl = document.getElementById("messages");
+const thinkingRow = document.getElementById("thinkingRow");
+const thinkingLabel = document.getElementById("thinkingLabel");
+const msgInput = document.getElementById("msgInput");
+const chatForm = document.getElementById("chatForm");
+const modelChipBtn = document.getElementById("modelChipBtn");
+const modelMenu = document.getElementById("modelMenu");
+const activeModelLabel = document.getElementById("activeModelLabel");
+const engineStatusTag = document.getElementById("engineStatusTag");
+
+// Frosted Drawer Open/Close (Hidden by default!)
+function openDrawer() {
+  frostDrawer.classList.remove("hidden");
+  drawerBackdrop.classList.remove("hidden");
+}
+function closeDrawer() {
+  frostDrawer.classList.add("hidden");
+  drawerBackdrop.classList.add("hidden");
+}
+document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+drawerBackdrop.addEventListener("click", closeDrawer);
+
+// Corner Model Picker
+modelChipBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  modelMenu.classList.toggle("hidden");
+});
+document.addEventListener("click", () => modelMenu.classList.add("hidden"));
+document.querySelectorAll(".model-opt").forEach((opt) => {
+  opt.addEventListener("click", () => {
+    document.querySelectorAll(".model-opt").forEach((o) => o.classList.remove("active"));
+    opt.classList.add("active");
+    state.model = opt.dataset.model;
+    activeModelLabel.textContent = state.model;
+    modelMenu.classList.add("hidden");
+  });
+});
+
+// Thread Sessions
+function getActiveThread() {
+  return state.threads.find((t) => t.id === state.activeThreadId) || null;
 }
 
-function updateModeBadge() {
-  if (state.backendUrl.trim()) {
-    modeBadge.textContent = `● Connected: ${state.backendUrl.trim()}`;
-    modeBadge.className = "mode-badge live";
-  } else {
-    modeBadge.textContent = "● Preview Mode (Set Backend URL in ⚙️ when ready)";
-    modeBadge.className = "mode-badge preview";
+function createNewThread() {
+  state.activeThreadId = null;
+  messagesEl.innerHTML = "";
+  hero.classList.remove("hidden");
+  renderThreadList();
+  closeDrawer();
+}
+
+function openThread(id) {
+  const th = state.threads.find((t) => t.id === id);
+  if (!th) return;
+  state.activeThreadId = id;
+  hero.classList.add("hidden");
+  messagesEl.innerHTML = "";
+  th.messages.forEach((m) => renderMessage(m.role, m.text, m.source));
+  renderThreadList();
+  scrollToBottom();
+  closeDrawer();
+}
+
+function deleteThread(id, e) {
+  e.stopPropagation();
+  state.threads = state.threads.filter((t) => t.id !== id);
+  saveThreads();
+  if (state.activeThreadId === id) createNewThread();
+  else renderThreadList();
+}
+
+function renderThreadList() {
+  threadList.innerHTML = "";
+  if (!state.threads.length) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "padding: 8px; font-size: 0.78rem; color: var(--text-mist);";
+    empty.textContent = "No saved threads yet.";
+    threadList.appendChild(empty);
+    return;
   }
+  state.threads.forEach((th) => {
+    const item = document.createElement("div");
+    item.className = `thread-item ${th.id === state.activeThreadId ? "active" : ""}`;
+    item.addEventListener("click", () => openThread(th.id));
+
+    const title = document.createElement("span");
+    title.className = "thread-title";
+    title.textContent = th.title;
+
+    const del = document.createElement("button");
+    del.className = "thread-del";
+    del.title = "Delete";
+    del.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
+    del.addEventListener("click", (e) => deleteThread(th.id, e));
+
+    item.append(title, del);
+    threadList.appendChild(item);
+  });
 }
 
-// =========================================================
-// LOCAL MEMORY + REGRET CHECK (Runs on every turn!)
-// =========================================================
-function recordMemoryWithRegret(userText) {
+// Quiet Under-the-Hood Memory + Regret
+function saveAndRegretCheck(userText) {
   const low = userText.toLowerCase();
-  let regretNote = null;
-
-  // Detect explicit corrections ("actually ...", "not 256gb", "change to ...")
-  const isCorrection = /\b(actually|correction|instead|not\s+\d+|change\s+to|updated?)\b/i.test(low);
-  if (isCorrection) {
-    // Archive matching older active facts containing overlapping keywords
+  if (/\b(actually|correction|instead|not\s+\d+|change\s+to|updated?)\b/i.test(low)) {
     const words = low.split(/\W+/).filter((w) => w.length >= 4 && !["actually", "instead", "change"].includes(w));
-    let retired = 0;
     state.memories.forEach((m) => {
-      if (m.active !== false && m.role === "user") {
-        if (words.some((w) => m.text.toLowerCase().includes(w))) {
-          m.active = false;
-          retired += 1;
-        }
+      if (m.active !== false && words.some((w) => m.text.toLowerCase().includes(w))) {
+        m.active = false;
       }
     });
-    if (retired > 0) {
-      regretNote = `Regret archived ${retired} older memory`;
-    }
   }
-
-  state.memories.push({
-    id: Date.now(),
-    ts: watNow(),
-    role: "user",
-    text: userText,
-    active: true,
-  });
+  state.memories.push({ id: Date.now(), ts: watNow(), text: userText, active: true });
   saveMemories();
-  return regretNote;
 }
 
-// Lightweight Offline Preview Response (before connecting Render 31M Backend)
-function localPreviewReply(userMsg) {
+function localResponse(userMsg) {
   const low = userMsg.toLowerCase();
-
   if (/\b(remember|earlier|told you|what did i say)\b/.test(low)) {
-    const active = state.memories.filter((m) => m.active !== false && m.role === "user").slice(-4, -1);
-    if (active.length) {
-      return "From your saved device Memory:\n" + active.map((m) => `• [${m.ts}] ${m.text}`).join("\n");
+    const recent = state.memories.filter((m) => m.active !== false).slice(-5, -1);
+    if (recent.length) {
+      return "From what I saved earlier:\n" + recent.map((m) => `• ${m.text} (${m.ts})`).join("\n");
     }
     return state.style === "PIDGIN"
-      ? "I never save any earlier gist for your Memory yet — yarn with me first!"
-      : "No earlier saved memories yet on this device.";
+      ? "I never save any earlier gist yet — yarn with me first!"
+      : "No saved memories from earlier chats yet.";
   }
 
-  if (/\b(rivers|lga)\b/.test(low) && low.includes("rivers")) {
-    return "Rivers State has 23 LGAs: Abua/Odual, Ahoada East, Ahoada West, Akuku-Toru, Andoni, Asari-Toru, Bonny, Degema, Eleme, Emuoha, Etche, Gokana, Ikwerre, Khana, Obio/Akpor, Ogba/Egbema/Ndoni, Ogu/Bolo, Okrika, Omuma, Opobo/Nkoro, Oyigbo, Port Harcourt, Tai.";
+  if (low.includes("rivers") && low.includes("lga")) {
+    return "Rivers State has 23 LGAs: Abua/Odual, Ahoada East, Ahoada West, Akuku-Toru, Andoni, Asari-Toru, Bonny, Degema, Eleme, Emuoha, Etche, Gokana, Ikwerre, Khana, Obio/Akpor, Ogba/Egbema/Ndoni, Ogu/Bolo, Okrika, Omuma, Opobo/Nkoro, Oyigbo, Port Harcourt, and Tai.";
   }
 
-  if (/\bpresident\b.*\b2026\b|\brules nigeria\b/.test(low)) {
+  if (/\b(president|rules nigeria|lead.*nigeria)\b/.test(low)) {
     return state.style === "PIDGIN"
       ? "Na Bola Ahmed Tinubu be President of Nigeria for 2026, and Kashim Shettima na Vice President."
-      : "Bola Ahmed Tinubu is the President of Nigeria in 2026, and Kashim Shettima is the Vice President.";
+      : "Bola Ahmed Tinubu is the President of Nigeria in 2026, with Kashim Shettima as Vice President.";
   }
 
   if (/\b(hafa|afa|how far|how ur body|hi|hello|hey)\b/.test(low)) {
-    if (state.style === "PIDGIN") return `Body dey inside cloth, I dey kampe! How ${state.loc} side na?`;
-    if (state.style === "INFORMAL") return `Hey! Doing great on my side — how's ${state.loc} treating you today?`;
-    return `Good day! I am Vassaga, operating smoothly. How may I assist you today?`;
+    if (state.style === "PIDGIN") return "Body dey inside cloth, I dey kampe! How your side na?";
+    if (state.style === "INFORMAL") return "Hey! All good on my side — what are we building or exploring today?";
+    return "Good day. How may I assist you today?";
   }
 
   return state.style === "PIDGIN"
-    ? `[UI Preview] I don save your message to Memory! To wake my full 31M brain + live Nigeria web search, connect your Render backend URL inside ⚙️.`
-    : `[UI Preview] Message saved to device Memory! Connect your Render 31M ONNX backend URL in ⚙️ to enable live neural replies and web search.`;
+    ? `I don save that one inside ${state.model}. Connect your Render backend inside Menu → Engine Connection to wake full 31M neural replies and live web search.`
+    : `Saved inside ${state.model}. Connect your Render backend URL in Menu → Engine Connection to activate full 31M responses and live web search.`;
 }
 
-// =========================================================
-// SEND MESSAGE THROUGH THREADS PIPELINE
-// =========================================================
-async function handleSend(text) {
-  const clean = text.trim();
+// Send Flow
+async function handleSend(rawText) {
+  const clean = rawText.trim();
   if (!clean) return;
 
-  welcomeCard.classList.add("hidden");
-  appendBubble("user", clean);
+  hero.classList.add("hidden");
   msgInput.value = "";
   msgInput.style.height = "auto";
 
-  // 1. MEMORY + REGRET ANIMATION
-  setPillarActive("memory", true);
-  setPillarActive("regret", true);
-  typingEl.classList.remove("hidden");
-  typingStatus.textContent = "Threads: Memory saving & Regret checking...";
+  let thread = getActiveThread();
+  if (!thread) {
+    thread = {
+      id: "th_" + Date.now(),
+      title: clean.slice(0, 34) + (clean.length > 34 ? "..." : ""),
+      messages: [],
+    };
+    state.threads.unshift(thread);
+    state.activeThreadId = thread.id;
+    renderThreadList();
+  }
+
+  thread.messages.push({ role: "user", text: clean });
+  saveThreads();
+  renderMessage("user", clean);
+  saveAndRegretCheck(clean);
+
+  // Speed up Cosmic Canvas while thinking!
+  window.vassagaCosmos?.setThinking(true);
+  thinkingRow.classList.remove("hidden");
+  thinkingLabel.textContent = state.model === "Cryo-1 Deep" ? "Weaving deep threads..." : "Vassaga is thinking...";
   scrollToBottom();
 
-  const regretNote = recordMemoryWithRegret(clean);
-  await wait(320);
-
-  // 2. THINK & FUNCTION
-  setPillarActive("regret", false);
-  setPillarActive("think", true);
-
   let replyText = "";
-  let metaTags = [];
-  if (regretNote) metaTags.push(regretNote);
-
+  let sourceTag = null;
   const apiBase = state.backendUrl.trim().replace(/\/+$/, "");
+
   if (apiBase) {
-    typingStatus.textContent = "Vassaga 31M thinking (may take ~30s if waking server)...";
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 65000);
@@ -183,103 +239,85 @@ async function handleSend(text) {
         body: JSON.stringify({
           message: clean,
           style: state.style,
-          loc: state.loc,
+          model: state.model,
+          loc: "Nigeria",
           memories: state.memories.filter((m) => m.active !== false).slice(-15),
-          history: state.history.slice(-6),
+          history: thread.messages.slice(-8),
         }),
       });
       clearTimeout(timer);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      replyText = data.reply || "No reply returned.";
-      if (data.searched) metaTags.push(`Web: ${data.searched}`);
-    } catch (err) {
-      replyText = `Could not reach backend (${err.message}). Switched to local fallback:\n\n${localPreviewReply(clean)}`;
+      replyText = data.reply || "No response received.";
+      if (data.searched) sourceTag = `Web: ${data.searched}`;
+    } catch {
+      replyText = localResponse(clean);
     }
   } else {
-    typingStatus.textContent = "Vassaga Think running (Preview)...";
-    await wait(380);
-    replyText = localPreviewReply(clean);
+    await new Promise((r) => setTimeout(r, 550));
+    replyText = localResponse(clean);
   }
 
-  setPillarActive("memory", false);
-  setPillarActive("think", false);
-  typingEl.classList.add("hidden");
-
-  appendBubble("bot", replyText, metaTags);
-  state.history.push({ user: clean, assistant: replyText });
+  window.vassagaCosmos?.setThinking(false);
+  thinkingRow.classList.add("hidden");
+  thread.messages.push({ role: "assistant", text: replyText, source: sourceTag });
+  saveThreads();
+  renderMessage("assistant", replyText, sourceTag);
   scrollToBottom();
 }
 
-function appendBubble(role, text, metaTags = []) {
+function renderMessage(role, text, sourceTag = null) {
   const row = document.createElement("div");
-  row.className = `msg-row ${role}`;
+  row.className = `msg ${role}`;
 
-  if (role === "bot") {
-    const av = document.createElement("div");
-    av.className = "avatar-bot";
-    av.textContent = "V";
-    row.appendChild(av);
+  if (role === "user") {
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    bubble.textContent = text;
+    row.appendChild(bubble);
+  } else {
+    const icon = document.createElement("div");
+    icon.className = "bot-crest";
+    icon.innerHTML = `<svg><use href="#vassaga-flake" /></svg>`;
+
+    const glass = document.createElement("div");
+    glass.className = "bot-glass";
+
+    const body = document.createElement("div");
+    body.className = "bot-text";
+    body.textContent = text;
+
+    const actions = document.createElement("div");
+    actions.className = "msg-actions";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "copy-btn";
+    copyBtn.textContent = "Copy";
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard?.writeText(text);
+      copyBtn.textContent = "Copied";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+    });
+    actions.appendChild(copyBtn);
+
+    if (sourceTag) {
+      const tag = document.createElement("span");
+      tag.className = "source-chip";
+      tag.textContent = sourceTag;
+      actions.appendChild(tag);
+    }
+
+    glass.append(body, actions);
+    row.append(icon, glass);
   }
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-
-  const body = document.createElement("div");
-  body.textContent = text; // XSS-safe!
-  bubble.appendChild(body);
-
-  const meta = document.createElement("div");
-  meta.className = "bubble-meta";
-  const ts = document.createElement("span");
-  ts.textContent = watNow().slice(11);
-  meta.appendChild(ts);
-
-  metaTags.forEach((tag) => {
-    const span = document.createElement("span");
-    span.className = "regret-tag";
-    span.textContent = tag;
-    meta.appendChild(span);
-  });
-
-  bubble.appendChild(meta);
-  row.appendChild(bubble);
   messagesEl.appendChild(row);
 }
 
-function renderMemoryDrawer() {
-  memoryList.innerHTML = "";
-  if (!state.memories.length) {
-    const empty = document.createElement("p");
-    empty.className = "drawer-sub";
-    empty.textContent = "No saved memories yet. Start chatting with Vassaga!";
-    memoryList.appendChild(empty);
-    return;
-  }
-  [...state.memories].reverse().forEach((m) => {
-    const card = document.createElement("div");
-    card.className = `mem-item ${m.active === false ? "superseded" : ""}`;
-    const ts = document.createElement("div");
-    ts.className = "mem-ts";
-    ts.textContent = `${m.ts}${m.active === false ? " • ARCHIVED BY REGRET" : ""}`;
-    const txt = document.createElement("div");
-    txt.textContent = m.text;
-    card.append(ts, txt);
-    memoryList.appendChild(card);
-  });
-}
-
 function scrollToBottom() {
-  chatArea.scrollTop = chatArea.scrollHeight;
+  chatScroll.scrollTop = chatScroll.scrollHeight;
 }
 
-function wait(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-// =========================================================
-// EVENT LISTENERS
-// =========================================================
+// Events
 chatForm.addEventListener("submit", (e) => {
   e.preventDefault();
   handleSend(msgInput.value);
@@ -287,7 +325,7 @@ chatForm.addEventListener("submit", (e) => {
 
 msgInput.addEventListener("input", () => {
   msgInput.style.height = "auto";
-  msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 130) + "px";
 });
 
 msgInput.addEventListener("keydown", (e) => {
@@ -297,68 +335,80 @@ msgInput.addEventListener("keydown", (e) => {
   }
 });
 
-document.querySelectorAll(".style-pill").forEach((btn) => {
+document.querySelectorAll(".voice-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".style-pill").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".voice-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     state.style = btn.dataset.style;
   });
 });
 
-document.getElementById("locSelect").addEventListener("change", (e) => {
-  state.loc = e.target.value;
+document.querySelectorAll(".prompt-pill").forEach((pill) => {
+  pill.addEventListener("click", () => handleSend(pill.dataset.msg));
 });
 
-document.querySelectorAll(".starter-chip").forEach((chip) => {
-  chip.addEventListener("click", () => handleSend(chip.dataset.msg));
-});
+document.getElementById("newChatBtn").addEventListener("click", createNewThread);
+document.getElementById("homeBtn").addEventListener("click", createNewThread);
 
-document.getElementById("newChatBtn").addEventListener("click", () => {
-  messagesEl.innerHTML = "";
-  state.history = [];
-  welcomeCard.classList.remove("hidden");
-});
-
-document.getElementById("memToggleBtn").addEventListener("click", () => {
-  renderMemoryDrawer();
-  memoryDrawer.classList.remove("hidden");
-  backdrop.classList.remove("hidden");
-});
-
-const closeDrawer = () => {
-  memoryDrawer.classList.add("hidden");
-  backdrop.classList.add("hidden");
-};
-document.getElementById("closeMemBtn").addEventListener("click", closeDrawer);
-backdrop.addEventListener("click", closeDrawer);
-
+// Memory Modal
+const memoryModal = document.getElementById("memoryModal");
+function openMemoryModal() {
+  closeDrawer();
+  const list = document.getElementById("memoryList");
+  list.innerHTML = "";
+  if (!state.memories.length) {
+    list.innerHTML = `<p class="modal-sub">No saved memories yet.</p>`;
+  } else {
+    [...state.memories].reverse().forEach((m) => {
+      const card = document.createElement("div");
+      card.className = `mem-card ${m.active === false ? "archived" : ""}`;
+      const ts = document.createElement("div");
+      ts.className = "ts";
+      ts.textContent = m.ts + (m.active === false ? " • Archived" : "");
+      const txt = document.createElement("div");
+      txt.textContent = m.text;
+      card.append(ts, txt);
+      list.appendChild(card);
+    });
+  }
+  memoryModal.classList.remove("hidden");
+}
+document.getElementById("openMemoryBtn").addEventListener("click", openMemoryModal);
+document.getElementById("closeMemoryBtn").addEventListener("click", () => memoryModal.classList.add("hidden"));
+document.getElementById("doneMemoryBtn").addEventListener("click", () => memoryModal.classList.add("hidden"));
 document.getElementById("clearMemBtn").addEventListener("click", () => {
   state.memories = [];
   saveMemories();
-  renderMemoryDrawer();
+  openMemoryModal();
 });
 
-document.getElementById("settingsBtn").addEventListener("click", () => {
-  backendUrlInput.value = state.backendUrl;
+// Settings Modal
+const settingsModal = document.getElementById("settingsModal");
+const backendInput = document.getElementById("backendUrlInput");
+function updateEngineTag() {
+  engineStatusTag.textContent = state.backendUrl.trim() ? "Live" : "Local";
+}
+document.getElementById("openSettingsBtn").addEventListener("click", () => {
+  closeDrawer();
+  backendInput.value = state.backendUrl;
   settingsModal.classList.remove("hidden");
 });
-document.getElementById("closeSettingsBtn").addEventListener("click", () => {
-  settingsModal.classList.add("hidden");
-});
+document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
 document.getElementById("saveBackendBtn").addEventListener("click", () => {
-  state.backendUrl = backendUrlInput.value.trim();
-  localStorage.setItem(STORAGE_URL_KEY, state.backendUrl);
-  updateModeBadge();
+  state.backendUrl = backendInput.value.trim();
+  localStorage.setItem(KEY_URL, state.backendUrl);
+  updateEngineTag();
   settingsModal.classList.add("hidden");
 });
 document.getElementById("resetBackendBtn").addEventListener("click", () => {
   state.backendUrl = "";
-  backendUrlInput.value = "";
-  localStorage.removeItem(STORAGE_URL_KEY);
-  updateModeBadge();
+  backendInput.value = "";
+  localStorage.removeItem(KEY_URL);
+  updateEngineTag();
   settingsModal.classList.add("hidden");
 });
 
 // Init
 saveMemories();
-updateModeBadge();
+renderThreadList();
+updateEngineTag();

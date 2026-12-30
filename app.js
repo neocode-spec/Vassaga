@@ -1,12 +1,20 @@
 const DEFAULT_BACKEND_URL = "";
 
-const KEY_THREADS = "vassaga_threads_sessions_v3";
-const KEY_MEM = "vassaga_device_memory_v3";
+const KEY_THREADS = "vassaga_threads_sessions_v4";
+const KEY_MEM = "vassaga_device_memory_v4";
 const KEY_URL = "vassaga_backend_url";
+const KEY_NAME = "vassaga_user_name";
+
+const VOICES = ["PIDGIN", "INFORMAL", "FORMAL"];
+const VOICE_LABELS = { PIDGIN: "Pidgin", INFORMAL: "Casual", FORMAL: "Formal" };
 
 let state = {
+  styleIndex: 0,
   style: "PIDGIN",
   model: "Cryo-1",
+  depth: "Balanced",
+  webEnabled: true,
+  userName: localStorage.getItem(KEY_NAME) || "",
   backendUrl: localStorage.getItem(KEY_URL) ?? DEFAULT_BACKEND_URL,
   threads: loadJSON(KEY_THREADS, []),
   activeThreadId: null,
@@ -37,6 +45,15 @@ function watNow() {
   return wat.toISOString().slice(0, 16).replace("T", " ") + " WAT";
 }
 
+function updateHeroGreeting() {
+  const watHour = new Date(Date.now() + 3600 * 1000).getUTCHours();
+  let timeWord = "Good evening";
+  if (watHour < 12) timeWord = "Good morning";
+  else if (watHour < 17) timeWord = "Good afternoon";
+  const namePart = state.userName.trim() ? `, ${state.userName.trim()}` : "";
+  document.getElementById("heroGreet").textContent = `${timeWord}${namePart}.`;
+}
+
 // DOM Refs
 const frostDrawer = document.getElementById("frostDrawer");
 const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -52,8 +69,11 @@ const modelChipBtn = document.getElementById("modelChipBtn");
 const modelMenu = document.getElementById("modelMenu");
 const activeModelLabel = document.getElementById("activeModelLabel");
 const engineStatusTag = document.getElementById("engineStatusTag");
+const webToggleBtn = document.getElementById("webToggleBtn");
+const voiceCycleBtn = document.getElementById("voiceCycleBtn");
+const voiceLabel = document.getElementById("voiceLabel");
 
-// Frosted Drawer Open/Close (Hidden by default!)
+// Frosted Drawer Open/Close
 function openDrawer() {
   frostDrawer.classList.remove("hidden");
   drawerBackdrop.classList.remove("hidden");
@@ -66,7 +86,30 @@ document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
 document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
 drawerBackdrop.addEventListener("click", closeDrawer);
 
-// Corner Model Picker
+// Top-Right Depth Pills (Quick | Balanced | Deep | Celestial)
+document.querySelectorAll(".depth-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".depth-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.depth = btn.dataset.depth;
+    window.vassagaCosmos?.setCelestial(state.depth);
+  });
+});
+
+// Web Toggle Pill
+webToggleBtn.addEventListener("click", () => {
+  state.webEnabled = !state.webEnabled;
+  webToggleBtn.classList.toggle("active", state.webEnabled);
+});
+
+// Voice Style Cycle Pill (Pidgin -> Casual -> Formal)
+voiceCycleBtn.addEventListener("click", () => {
+  state.styleIndex = (state.styleIndex + 1) % VOICES.length;
+  state.style = VOICES[state.styleIndex];
+  voiceLabel.textContent = VOICE_LABELS[state.style];
+});
+
+// Model Dropdown (Cryo-1 / Cryo-1 Deep)
 modelChipBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   modelMenu.classList.toggle("hidden");
@@ -119,7 +162,7 @@ function renderThreadList() {
   threadList.innerHTML = "";
   if (!state.threads.length) {
     const empty = document.createElement("div");
-    empty.style.cssText = "padding: 8px; font-size: 0.78rem; color: var(--text-mist);";
+    empty.style.cssText = "padding: 8px; font-size: 0.78rem; color: var(--muted);";
     empty.textContent = "No saved threads yet.";
     threadList.appendChild(empty);
     return;
@@ -164,10 +207,10 @@ function localResponse(userMsg) {
   if (/\b(remember|earlier|told you|what did i say)\b/.test(low)) {
     const recent = state.memories.filter((m) => m.active !== false).slice(-5, -1);
     if (recent.length) {
-      return "From what I saved earlier:\n" + recent.map((m) => `• ${m.text} (${m.ts})`).join("\n");
+      return "Here is what I kept in memory:\n" + recent.map((m) => `• ${m.text} (${m.ts})`).join("\n");
     }
     return state.style === "PIDGIN"
-      ? "I never save any earlier gist yet — yarn with me first!"
+      ? "Nothing dey memory yet — yarn with me first!"
       : "No saved memories from earlier chats yet.";
   }
 
@@ -188,11 +231,11 @@ function localResponse(userMsg) {
   }
 
   return state.style === "PIDGIN"
-    ? `I don save that one inside ${state.model}. Connect your Render backend inside Menu → Engine Connection to wake full 31M neural replies and live web search.`
-    : `Saved inside ${state.model}. Connect your Render backend URL in Menu → Engine Connection to activate full 31M responses and live web search.`;
+    ? `Saved inside ${state.model} (${state.depth}). Link your Render backend inside Settings to unleash full 31M responses and live web search.`
+    : `Saved inside ${state.model} (${state.depth}). Link your Render 31M backend URL in Settings for live neural responses and web search.`;
 }
 
-// Send Flow
+// Send Message
 async function handleSend(rawText) {
   const clean = rawText.trim();
   if (!clean) return;
@@ -218,10 +261,12 @@ async function handleSend(rawText) {
   renderMessage("user", clean);
   saveAndRegretCheck(clean);
 
-  // Speed up Cosmic Canvas while thinking!
   window.vassagaCosmos?.setThinking(true);
   thinkingRow.classList.remove("hidden");
-  thinkingLabel.textContent = state.model === "Cryo-1 Deep" ? "Weaving deep threads..." : "Vassaga is thinking...";
+  thinkingLabel.textContent =
+    state.depth === "Celestial" || state.model === "Cryo-1 Deep"
+      ? "Weaving celestial threads..."
+      : "Vassaga is thinking...";
   scrollToBottom();
 
   let replyText = "";
@@ -240,6 +285,8 @@ async function handleSend(rawText) {
           message: clean,
           style: state.style,
           model: state.model,
+          depth: state.depth,
+          web: state.webEnabled,
           loc: "Nigeria",
           memories: state.memories.filter((m) => m.active !== false).slice(-15),
           history: thread.messages.slice(-8),
@@ -317,7 +364,7 @@ function scrollToBottom() {
   chatScroll.scrollTop = chatScroll.scrollHeight;
 }
 
-// Events
+// Form & Controls
 chatForm.addEventListener("submit", (e) => {
   e.preventDefault();
   handleSend(msgInput.value);
@@ -325,7 +372,7 @@ chatForm.addEventListener("submit", (e) => {
 
 msgInput.addEventListener("input", () => {
   msgInput.style.height = "auto";
-  msgInput.style.height = Math.min(msgInput.scrollHeight, 130) + "px";
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
 });
 
 msgInput.addEventListener("keydown", (e) => {
@@ -335,20 +382,13 @@ msgInput.addEventListener("keydown", (e) => {
   }
 });
 
-document.querySelectorAll(".voice-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".voice-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    state.style = btn.dataset.style;
-  });
-});
-
-document.querySelectorAll(".prompt-pill").forEach((pill) => {
-  pill.addEventListener("click", () => handleSend(pill.dataset.msg));
+document.querySelectorAll(".orbit-chip").forEach((chip) => {
+  chip.addEventListener("click", () => handleSend(chip.dataset.msg));
 });
 
 document.getElementById("newChatBtn").addEventListener("click", createNewThread);
 document.getElementById("homeBtn").addEventListener("click", createNewThread);
+document.getElementById("plusBtn").addEventListener("click", createNewThread);
 
 // Memory Modal
 const memoryModal = document.getElementById("memoryModal");
@@ -382,21 +422,29 @@ document.getElementById("clearMemBtn").addEventListener("click", () => {
   openMemoryModal();
 });
 
-// Settings Modal
+// Customize & Engine Modal
 const settingsModal = document.getElementById("settingsModal");
 const backendInput = document.getElementById("backendUrlInput");
+const userNameInput = document.getElementById("userNameInput");
+
 function updateEngineTag() {
   engineStatusTag.textContent = state.backendUrl.trim() ? "Live" : "Local";
 }
-document.getElementById("openSettingsBtn").addEventListener("click", () => {
+function openSettings() {
   closeDrawer();
   backendInput.value = state.backendUrl;
+  userNameInput.value = state.userName;
   settingsModal.classList.remove("hidden");
-});
+}
+document.getElementById("openSettingsBtn").addEventListener("click", openSettings);
+document.getElementById("topSettingsBtn").addEventListener("click", openSettings);
 document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
 document.getElementById("saveBackendBtn").addEventListener("click", () => {
   state.backendUrl = backendInput.value.trim();
+  state.userName = userNameInput.value.trim();
   localStorage.setItem(KEY_URL, state.backendUrl);
+  localStorage.setItem(KEY_NAME, state.userName);
+  updateHeroGreeting();
   updateEngineTag();
   settingsModal.classList.add("hidden");
 });
@@ -409,6 +457,7 @@ document.getElementById("resetBackendBtn").addEventListener("click", () => {
 });
 
 // Init
+updateHeroGreeting();
 saveMemories();
 renderThreadList();
 updateEngineTag();

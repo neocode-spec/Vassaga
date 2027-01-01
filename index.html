@@ -591,10 +591,11 @@
     .vault-head h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.38rem; color: #fff; }
     .modal-sub { font-size: 0.82rem; color: var(--muted); }
     .vault-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 360px; }
-    .vault-card { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.83rem; cursor: pointer; }
+    .vault-card { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.83rem; cursor: pointer; transition: all 0.16s ease; }
     .vault-card:hover { border-color: var(--border-accent); background: var(--accent-soft); }
+    .vault-card.active-thread { border-color: var(--accent); background: var(--accent-soft); }
     .vault-card.archived { opacity: 0.45; text-decoration: line-through; }
-    .vault-card-top { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--accent); margin-bottom: 4px; }
+    .vault-card-top { display: flex; justify-content: space-between; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--accent); margin-bottom: 4px; }
     .vault-form { display: flex; flex-direction: column; gap: 8px; }
     .field-input, .field-area { width: 100%; padding: 10px 13px; border-radius: 11px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: #fff; font-family: inherit; font-size: 0.85rem; outline: none; }
     .field-area { resize: vertical; min-height: 70px; }
@@ -617,10 +618,31 @@
     .flake-center-stat { position: absolute; text-align: center; background: radial-gradient(circle, rgba(0,0,0,0.85), transparent 72%); padding: 16px; border-radius: 50%; }
     .flake-center-stat .pct { font-family: "JetBrains Mono", monospace; font-size: 1.4rem; font-weight: 700; color: #fff; }
     .flake-center-stat .lbl { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); }
-    .star-pointer { position: absolute; padding: 9px 16px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.22); background: rgba(8,12,20,0.9); color: var(--silver); font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.04rem; font-weight: 700; cursor: pointer; }
-    .star-pointer:hover, .star-pointer.active { background: linear-gradient(135deg, #fff, var(--accent)); color: #020812; border-color: #fff; }
-    .sp-1 { top: 4px; left: 50%; transform: translateX(-50%); } .sp-2 { top: 21%; right: 0; } .sp-3 { bottom: 21%; right: 0; }
-    .sp-4 { bottom: 4px; left: 50%; transform: translateX(-50%); } .sp-5 { bottom: 21%; left: 0; } .sp-6 { top: 21%; left: 0; }
+    .star-pointer {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 9px 16px;
+      border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(8,12,20,0.9);
+      color: var(--silver);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .star-pointer:hover, .star-pointer.active { background: linear-gradient(135deg, #fff, var(--accent)); color: #020812; border-color: #fff; box-shadow: 0 0 18px var(--accent-glow); }
+    /* 7-node evenly spaced orbital positions along the dashed ring */
+    .sp-1 { top: 5.5%; left: 50%; }
+    .sp-2 { top: 22.3%; left: 84.8%; }
+    .sp-3 { top: 59.9%; left: 93.4%; }
+    .sp-4 { top: 90.1%; left: 69.3%; }
+    .sp-5 { top: 90.1%; left: 30.7%; }
+    .sp-6 { top: 59.9%; left: 6.6%; }
+    .sp-7 { top: 22.3%; left: 15.2%; }
+
     .sanctuary-inspector { background: rgba(8,12,20,0.88); border: 1px solid var(--border-accent); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 15px; min-height: 360px; }
     .insp-kicker { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
     .insp-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.75rem; font-weight: 700; color: #fff; }
@@ -645,6 +667,7 @@
     @media (max-width: 860px) {
       .sanctuary-grid { grid-template-columns: 1fr; }
       .giant-flake-stage { width: 320px; height: 320px; }
+      .star-pointer { padding: 6px 11px; font-size: 0.88rem; }
       .frost-vault-panel { left: 16px; right: 16px; width: auto; top: auto; bottom: 14px; transform: none; max-height: 60dvh; }
       .semi-frost-hub { top: 32%; transform: translateY(-32%) scale(0.84); transform-origin: left center; }
     }
@@ -738,8 +761,9 @@
         <button class="star-pointer sp-2" data-tab="theme">Theme</button>
         <button class="star-pointer sp-3" data-tab="model">Model</button>
         <button class="star-pointer sp-4" data-tab="function">Function</button>
-        <button class="star-pointer sp-5" data-tab="memory">Memory</button>
-        <button class="star-pointer sp-6" data-tab="identity">Identity</button>
+        <button class="star-pointer sp-5" data-tab="chats">Recent Chats</button>
+        <button class="star-pointer sp-6" data-tab="memory">Memory</button>
+        <button class="star-pointer sp-7" data-tab="identity">Identity</button>
       </div>
       <div class="sanctuary-inspector" id="sanctuaryInspector"></div>
     </div>
@@ -870,7 +894,7 @@
 
   <script type="module">
     // =========================================================
-    // VASSAGA v4 — UNIQUE FILE (vassaga_v4.js)
+    // VASSAGA v4 — COMBINED SINGLE FILE
     // Pitch-Black Space + Real Earth/Saturn/Moon +
     // 72-Piece Shattering/Reforming 3D Frostflake + Falling Crystals +
     // Compact Right User Pill + Full Libra Reply Toolbar
@@ -1072,7 +1096,7 @@
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x000000); // Pure pitch black — NO hazy purple nebula dome!
+      scene.background = new THREE.Color(0x000000);
 
       const camera = new THREE.PerspectiveCamera(44, Math.max(0.1, window.innerWidth / Math.max(1, window.innerHeight)), 0.1, 200);
       camera.position.set(0, 0.1, 10.6);
@@ -1088,7 +1112,6 @@
 
       const sunDir = new THREE.Vector3(0.76, 0.34, 0.55).normalize();
 
-      // Studio high-contrast HDR reflection strips so ice shards blaze against pitch black
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x000000);
@@ -1117,7 +1140,6 @@
       coreGlowLight.position.set(4.5, -2.5, 4.2);
       scene.add(sunKey, coolFill, rimLight, coreGlowLight);
 
-      // Voronoi Cracked-Ice Normal + Roughness Maps
       function generateCrackedIceMaps(size = 512) {
         const pts = []; let s = 4219;
         const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -1165,7 +1187,6 @@
       }
       const { roughTex: iceRoughTex, normTex: iceNormTex } = generateCrackedIceMaps(512);
 
-      // Crisp Spectral Starfield directly on pure #000000
       const spC = document.createElement("canvas"); spC.width = spC.height = 64;
       const spG = spC.getContext("2d");
       const rg = spG.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -1193,7 +1214,6 @@
       const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.36, map: starSprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       scene.add(starField);
 
-      // Texture helpers
       const texLoader = new THREE.TextureLoader(); texLoader.setCrossOrigin("anonymous");
       const maxAniso = renderer.capabilities.getMaxAnisotropy();
       const loadTex = (url, isColor = true) => new Promise((res) => {
@@ -1201,7 +1221,7 @@
       });
       const solidTex = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
 
-      // PLANET A: Real Earth (bottom-left outer lane)
+      // PLANET A: Real Earth
       const earthGroup = new THREE.Group();
       earthGroup.position.set(-6.7, -2.05, -4.4);
       earthGroup.rotation.z = -0.32;
@@ -1248,7 +1268,7 @@
       })));
       scene.add(earthGroup);
 
-      // PLANET B: Real Saturn + Ring Shadow (top-right outer lane)
+      // PLANET B: Real Saturn + Ring Shadow
       const saturnGroup = new THREE.Group();
       saturnGroup.position.set(5.8, 2.0, -6.2);
       saturnGroup.rotation.set(0.32, -0.2, -0.34);
@@ -1291,7 +1311,7 @@
       })));
       scene.add(saturnGroup);
 
-      // PLANET C: Real Apollo Cratered Moon (upper-left background)
+      // PLANET C: Real Apollo Cratered Moon
       const moonUniforms = { uMap: { value: solidTex(130, 134, 140) }, uHasMap: { value: 0.0 }, uSunDir: { value: sunDir.clone() } };
       const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 48, 48), new THREE.ShaderMaterial({
         uniforms: moonUniforms,
@@ -1306,7 +1326,6 @@
       moonMesh.position.set(-3.4, 2.7, -7.8);
       scene.add(moonMesh);
 
-      // Async high-res NASA / Three.js textures
       (async () => {
         const [earthDay, earthNorm, earthSpec, earthCloudsTex, earthNight, satMap, satRingCol, satRingAlpha, moonMap] = await Promise.all([
           loadTex("https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_atmos_2048.jpg", true),
@@ -1334,10 +1353,7 @@
         if (moonMap) { moonUniforms.uMap.value = moonMap; moonUniforms.uHasMap.value = 1.0; }
       })();
 
-      // =========================================================
       // 72-PIECE SHATTERING & REFORMING 3D FROSTFLAKE
-      // (Gleams brightly on pitch-black space using cracked-ice maps!)
-      // =========================================================
       const iceMat = new THREE.MeshPhysicalMaterial({
         color: curTheme.primary,
         emissive: new THREE.Color(curTheme.emissive),
@@ -1437,7 +1453,6 @@
       flakeRoot.position.set(0, 0.25, 0.7);
       scene.add(flakeRoot);
 
-      // Giant falling, twisting 3D ice crystals drifting in the dark void around the planets
       const fallingCrystals = [];
       const prismGeo = new THREE.OctahedronGeometry(0.5, 0);
       const shardLongGeo = makeBlade([[0, -0.92], [0.22, -0.14], [0.16, 0.66], [0, 1.15], [-0.16, 0.66], [-0.22, -0.14]], 0.14, 0.05);
@@ -1523,7 +1538,6 @@
         const targetScale = heroActive ? (isMob ? 0.64 : 1.0) : (isThinking ? (isMob ? 0.66 : 0.96) : (isMob ? 0.56 : 0.84));
         flakeRoot.position.y += (targetY - flakeRoot.position.y) * 0.07;
         flakeRoot.scale.setScalar(flakeRoot.scale.x + (targetScale - flakeRoot.scale.x) * 0.07);
-        // Gentle angled 360° presentation so the Frostflake reads boldly instead of vanishing edge-on
         flakeRoot.rotation.y += dt * 0.44 * pace;
         flakeRoot.rotation.x = 0.22 + Math.sin(t * 0.45) * 0.36 + mouse.y * 0.14;
         flakeRoot.rotation.z += dt * 0.14 * pace;
@@ -1719,14 +1733,46 @@
         document.getElementById("sanctVoiceBtn")?.addEventListener("click", () => { applyVoice(VOICES[(state.styleIndex + 1) % VOICES.length]); renderSettingsInspector("function"); });
         document.getElementById("sanctSaveUrlBtn")?.addEventListener("click", () => { state.backendUrl = document.getElementById("sanctUrlInput")?.value.trim() || ""; safeSet(KEY_URL, state.backendUrl); updateEngineStatus(); document.getElementById("sanctFnNote").textContent = state.backendUrl ? "Endpoint locked." : "Running in Local Mode."; });
         document.getElementById("sanctLocalBtn")?.addEventListener("click", () => { state.backendUrl = ""; safeSet(KEY_URL, ""); document.getElementById("sanctUrlInput").value = ""; updateEngineStatus(); document.getElementById("sanctFnNote").textContent = "Switched back to Local Mode."; });
+      } else if (tab === "chats") {
+        const count = state.threads.length;
+        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer V • Thread Archive</div><div class="insp-title">Recent Chats</div><p class="insp-desc">${count} saved conversation${count === 1 ? "" : "s"} in your Cryo history. Click any thread to resume.</p><div class="vault-list" id="sanctChatsList" style="max-height:220px;"></div><div class="btn-row"><button type="button" id="sanctNewChatBtn" class="btn-primary">+ New Thread</button>${count ? `<button type="button" id="sanctClearChatsBtn" class="btn-danger">Clear All</button>` : ""}</div>`;
+        const listEl = document.getElementById("sanctChatsList");
+        if (!count) {
+          listEl.innerHTML = `<p class="modal-sub">No recent conversations yet. Start a thread from the main stage.</p>`;
+        } else {
+          state.threads.forEach((th, idx) => {
+            const c = document.createElement("div");
+            c.className = `vault-card ${th.id === state.activeThreadId ? "active-thread" : ""}`;
+            const top = document.createElement("div");
+            top.className = "vault-card-top";
+            top.innerHTML = `<span>${escapeHTML(th.ts || "Thread")} • ${th.messages.length} msgs${th.id === state.activeThreadId ? " • ACTIVE" : ""}</span>`;
+            top.appendChild(makeVaultDelBtn(() => {
+              state.threads.splice(idx, 1);
+              saveJSON(KEY_THREADS, state.threads);
+              if (state.activeThreadId === th.id) createNewThread();
+              updatePinnacleCounts();
+              renderSettingsInspector("chats");
+            }));
+            const titleEl = document.createElement("div");
+            titleEl.textContent = th.title;
+            c.append(top, titleEl);
+            c.addEventListener("click", () => { openThread(th.id); closeSettingsSanctuary(); });
+            listEl.appendChild(c);
+          });
+        }
+        document.getElementById("sanctNewChatBtn")?.addEventListener("click", () => { createNewThread(); closeSettingsSanctuary(); });
+        document.getElementById("sanctClearChatsBtn")?.addEventListener("click", (e) => {
+          if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Confirm Clear"; return; }
+          state.threads = []; saveJSON(KEY_THREADS, []); createNewThread(); updatePinnacleCounts(); renderSettingsInspector("chats");
+        });
       } else if (tab === "memory") {
         const activeCount = state.memories.filter((m) => m.active !== false).length;
         const preview = [...state.memories].reverse().slice(0, 4).map((m) => `<div class="vault-card ${m.active === false ? "archived" : ""}"><div class="vault-card-top">${escapeHTML(m.ts)}</div><div>${escapeHTML(m.text)}</div></div>`).join("") || `<p class="modal-sub">No memories yet.</p>`;
-        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer V • Threads Recall</div><div class="insp-title">Memory &amp; Regret</div><p class="insp-desc">${activeCount} active memories • ${state.memories.length - activeCount} archived.</p><div class="vault-list" style="max-height:190px;">${preview}</div><div class="btn-row"><button type="button" id="sanctOpenMemVault" class="btn-secondary">Open Full Vault</button><button type="button" id="sanctClearMem" class="btn-danger">Clear All</button></div>`;
+        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer VI • Threads Recall</div><div class="insp-title">Memory &amp; Regret</div><p class="insp-desc">${activeCount} active memories • ${state.memories.length - activeCount} archived.</p><div class="vault-list" style="max-height:190px;">${preview}</div><div class="btn-row"><button type="button" id="sanctOpenMemVault" class="btn-secondary">Open Full Vault</button><button type="button" id="sanctClearMem" class="btn-danger">Clear All</button></div>`;
         document.getElementById("sanctOpenMemVault")?.addEventListener("click", () => { closeSettingsSanctuary(); openFrostHub("memories"); });
         document.getElementById("sanctClearMem")?.addEventListener("click", (e) => { if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Confirm Clear"; return; } state.memories = []; saveJSON(KEY_MEM, []); updatePinnacleCounts(); renderSettingsInspector("memory"); });
       } else if (tab === "identity") {
-        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer VI • Personalization</div><div class="insp-title">Identity &amp; Presence</div><p class="insp-desc">Shape how Vassaga addresses you.</p><div class="vault-form"><input id="sanctNameInput" class="field-input" placeholder="Your name" value="${escapeHTML(state.userName)}" /><textarea id="sanctBioInput" class="field-area" placeholder="Optional note...">${escapeHTML(state.userBio)}</textarea><div class="btn-row"><button type="button" id="sanctSaveIdBtn" class="btn-primary">Save Identity</button></div><p class="mini-note" id="sanctIdNote"></p></div>`;
+        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer VII • Personalization</div><div class="insp-title">Identity &amp; Presence</div><p class="insp-desc">Shape how Vassaga addresses you.</p><div class="vault-form"><input id="sanctNameInput" class="field-input" placeholder="Your name" value="${escapeHTML(state.userName)}" /><textarea id="sanctBioInput" class="field-area" placeholder="Optional note...">${escapeHTML(state.userBio)}</textarea><div class="btn-row"><button type="button" id="sanctSaveIdBtn" class="btn-primary">Save Identity</button></div><p class="mini-note" id="sanctIdNote"></p></div>`;
         document.getElementById("sanctSaveIdBtn")?.addEventListener("click", () => { state.userName = document.getElementById("sanctNameInput")?.value.trim() || ""; state.userBio = document.getElementById("sanctBioInput")?.value.trim() || ""; safeSet(KEY_NAME, state.userName); safeSet(KEY_BIO, state.userBio); updateHeroGreeting(); document.getElementById("sanctIdNote").textContent = "Identity updated."; });
       }
     }

@@ -43,69 +43,32 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      height: 100%;
-      width: 100%;
-      background: #000000;
-      color: var(--text);
+      height: 100%; width: 100%; background: #000000; color: var(--text);
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
+      overflow: hidden; -webkit-font-smoothing: antialiased;
     }
 
     #cosmosCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 0;
-      pointer-events: none;
-      display: block;
-      background: #000000;
+      position: fixed; inset: 0; width: 100vw; height: 100dvh;
+      z-index: 0; pointer-events: none; display: block; background: #000000;
     }
 
     .reading-scrim {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.24) 100%);
-      opacity: 0;
-      transition: opacity 0.4s ease;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.34) 100%);
+      opacity: 0; transition: opacity 0.4s ease;
     }
     body.reply-mode .reading-scrim { opacity: 1; }
 
-    .stage {
-      position: relative;
-      z-index: 2;
-      width: 100vw;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    .stage { position: relative; z-index: 2; width: 100vw; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
     /* TOP BAR */
-    .topbar {
-      height: 64px;
-      padding: 0 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      z-index: 15;
-    }
+    .topbar { height: 64px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; z-index: 15; }
     .top-left { display: flex; align-items: center; gap: 13px; }
     .frost-trigger {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(10, 12, 18, 0.56);
-      backdrop-filter: blur(14px);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      width: 42px; height: 42px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 12, 18, 0.56); backdrop-filter: blur(14px);
+      display: grid; place-items: center; cursor: pointer; transition: all 0.2s ease;
     }
     .frost-trigger:hover { border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); }
     .ice-btn-crest { width: 22px; height: 22px; filter: drop-shadow(0 0 8px var(--accent-glow)); transition: transform 0.6s ease; }
@@ -117,470 +80,178 @@
 
     .top-right { display: flex; align-items: center; gap: 10px; }
     .depth-bar {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px;
-      border-radius: 99px;
-      border: 1px solid var(--border-accent);
-      background: rgba(4, 6, 10, 0.72);
-      backdrop-filter: blur(18px);
-      gap: 2px;
+      position: relative; display: inline-flex; align-items: center; padding: 4px; border-radius: 99px;
+      border: 1px solid var(--border-accent); background: rgba(4, 6, 10, 0.72); backdrop-filter: blur(18px); gap: 2px;
+      overflow: visible;
     }
     .depth-btn {
-      border: none;
-      background: transparent;
-      color: var(--silver-dim);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 5px 13px;
-      border-radius: 99px;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      position: relative; display: inline-flex; align-items: center; gap: 5px;
+      border: none; background: transparent; color: var(--silver-dim); font-family: inherit;
+      font-size: 0.75rem; font-weight: 500; padding: 5px 13px; border-radius: 99px; cursor: pointer; transition: all 0.18s ease;
     }
     .depth-btn:hover { color: #fff; }
     .depth-btn.active {
       background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent-deep) 100%);
-      color: #020812;
-      font-weight: 700;
-      box-shadow: 0 0 16px var(--accent-glow);
+      color: #020812; font-weight: 700; box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .depth-btn.locked { color: rgba(143, 163, 186, 0.56); cursor: not-allowed; }
+    .depth-btn.locked:hover { color: rgba(210, 224, 240, 0.85); }
+    .depth-lock { width: 10px; height: 10px; opacity: 0.8; flex-shrink: 0; }
+    .depth-btn[data-lock-tip]:hover::after {
+      content: attr(data-lock-tip);
+      position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%);
+      padding: 4px 10px; border-radius: 8px;
+      background: rgba(6, 10, 18, 0.96); border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.9);
+      color: var(--silver); font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; pointer-events: none; z-index: 60;
     }
     .corner-orb {
-      width: 39px;
-      height: 39px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(8, 10, 16, 0.66);
-      backdrop-filter: blur(16px);
-      color: var(--silver);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      width: 39px; height: 39px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(8, 10, 16, 0.66); backdrop-filter: blur(16px); color: var(--silver);
+      display: grid; place-items: center; cursor: pointer; transition: all 0.2s ease;
     }
     .corner-orb:hover { border-color: var(--accent); color: #fff; box-shadow: 0 0 16px var(--accent-glow); }
 
-    /* CHAT SCROLL & OPEN CANVAS */
-    .chat-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 8px clamp(18px, 4.5vw, 56px) 22px;
-      display: flex;
-      flex-direction: column;
-      scroll-behavior: smooth;
-    }
+    /* CHAT SCROLL & FROSTED-GLASS CHAT BACKING */
+    .chat-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px clamp(14px, 4vw, 48px) 22px; display: flex; flex-direction: column; scroll-behavior: smooth; }
     .chat-scroll::-webkit-scrollbar { width: 5px; }
     .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+    .chat-wrap { width: 100%; max-width: 1140px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; pointer-events: none; }
 
-    .chat-wrap {
-      width: 100%;
-      max-width: 1220px;
-      margin: 0 auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      pointer-events: none;
-    }
-
-    .hero {
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 4px 0 8px;
-      animation: fadeSlow 0.55s ease;
-      pointer-events: none;
-    }
+    .hero { margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 0 8px; animation: fadeSlow 0.55s ease; pointer-events: none; }
     @keyframes fadeSlow { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    .orbit-stage {
-      position: relative;
-      width: min(760px, 92vw);
-      height: clamp(240px, 42dvh, 360px);
-      margin-bottom: 10px;
-      pointer-events: none;
-    }
+    .orbit-stage { position: relative; width: min(860px, 94vw); height: clamp(245px, 40dvh, 340px); margin-bottom: 10px; pointer-events: none; }
     .orbit-chip {
-      position: absolute;
-      pointer-events: auto;
-      z-index: 3;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 14px;
-      border-radius: 99px;
-      background: rgba(8, 12, 20, 0.56);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.16);
-      color: var(--accent-bright);
-      font-size: 0.76rem;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
+      position: absolute; pointer-events: auto; z-index: 3; display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 99px; background: rgba(6, 10, 18, 0.62); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.18); color: var(--accent-bright); font-size: 0.74rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
     }
-    .orbit-chip::before { content: "✦"; color: var(--accent); font-size: 0.68rem; }
+    .orbit-chip::before { content: "✦"; color: var(--accent); font-size: 0.65rem; }
     .orbit-chip:hover { border-color: var(--accent); background: var(--accent-soft); color: #fff; box-shadow: 0 0 18px var(--accent-glow); }
-    .chip-1 { top: 14px; left: 2%; }
-    .chip-2 { top: 28px; right: 2%; }
-    .chip-3 { bottom: 32px; left: 0%; }
-    .chip-4 { bottom: 18px; right: 4%; }
+    .chip-1 { top: 8px; left: 3%; } .chip-2 { top: 72px; left: 0%; } .chip-3 { bottom: 72px; left: 1%; } .chip-4 { bottom: 10px; left: 4%; }
+    .chip-5 { top: 8px; right: 3%; } .chip-6 { top: 72px; right: 0%; } .chip-7 { bottom: 72px; right: 1%; } .chip-8 { bottom: 10px; right: 4%; }
 
-    .hero-greet { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.15rem; color: var(--silver-dim); margin-bottom: 2px; }
+    .hero-greet { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.24rem; color: var(--silver); text-shadow: 0 2px 18px #000; margin-bottom: 3px; max-width: 680px; }
     .hero-headline { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2rem, 4.1vw, 3.1rem); font-weight: 600; line-height: 1.05; color: #fff; text-shadow: 0 4px 28px #000; }
     .hero-headline .ice-accent { background: linear-gradient(125deg, #fff 0%, var(--accent) 55%, var(--silver-dim) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .shard-hint {
-      margin-top: 8px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(178, 212, 238, 0.68);
-      text-shadow: 0 2px 10px #000;
-    }
+    .shard-hint { margin-top: 8px; font-family: "JetBrains Mono", monospace; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(178, 212, 238, 0.72); text-shadow: 0 2px 10px #000; }
 
-    .expanse-stream {
-      display: flex;
-      flex-direction: column;
-      gap: 30px;
-      padding: 14px 0 28px;
-      width: 100%;
+    /* Dark semi-transparent frosted-glass panel behind chat messages */
+    .expanse-stream { display: flex; flex-direction: column; gap: 26px; padding: 14px 0 28px; width: 100%; }
+    body.reply-mode .expanse-stream {
+      margin-top: 6px;
+      padding: 22px clamp(16px, 3vw, 30px) 28px;
+      border-radius: 22px;
+      background: rgba(4, 7, 14, 0.64);
+      backdrop-filter: blur(12px) saturate(125%);
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
+      border: 1px solid rgba(125, 211, 252, 0.16);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.65);
     }
-
-    .turn-block {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      animation: frostReveal 0.35s ease;
-      pointer-events: auto;
-    }
+    .turn-block { width: 100%; display: flex; flex-direction: column; gap: 16px; animation: frostReveal 0.35s ease; pointer-events: auto; }
     @keyframes frostReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* COMPACT RIGHT-SIDE USER PILL */
-    .prompt-wrap {
-      align-self: flex-end;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      width: fit-content;
-      max-width: min(560px, 78%);
-      gap: 6px;
-    }
+    /* USER PILL & VASSAGA SINGLE-VOICE FROST-SILVER BUBBLE */
+    .prompt-wrap { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; width: fit-content; max-width: min(560px, 82%); gap: 6px; }
     .prompt-inscription {
-      display: inline-block;
-      width: fit-content;
-      padding: 11px 18px;
-      border-radius: 14px 14px 4px 14px;
-      background: rgba(14, 18, 28, 0.56);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-accent);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      display: inline-block; width: fit-content; padding: 11px 18px; border-radius: 14px 14px 4px 14px;
+      background: rgba(10, 15, 26, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-accent); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.62);
     }
-    .prompt-query {
-      font-size: 0.96rem;
-      font-weight: 500;
-      line-height: 1.48;
-      color: #f8fbff;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .prompt-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding-right: 2px;
-    }
-    .mini-icon-btn {
-      width: 26px;
-      height: 26px;
-      border: none;
-      background: transparent;
-      color: rgba(168, 185, 206, 0.72);
-      cursor: pointer;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      transition: all 0.16s ease;
-    }
+    .prompt-query { font-size: 0.96rem; font-weight: 500; line-height: 1.48; color: #f8fbff; white-space: pre-wrap; word-break: break-word; }
+    .prompt-actions { display: flex; align-items: center; gap: 6px; padding-right: 2px; }
+    .mini-icon-btn { width: 26px; height: 26px; border: none; background: transparent; color: rgba(168, 185, 206, 0.72); cursor: pointer; border-radius: 7px; display: grid; place-items: center; transition: all 0.16s ease; }
     .mini-icon-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
     .mini-icon-btn.active { color: var(--accent); background: var(--accent-soft); }
 
-    /* FULL-SCREEN COMPLETELY SEE-THROUGH REPLY */
-    .oracle-response {
-      width: 100%;
-      padding: 0;
-      background: transparent;
-      border: none;
+    .oracle-response { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+    .vassaga-bubble {
+      width: fit-content; max-width: min(920px, 100%);
+      padding: 15px 22px 17px; border-radius: 4px 18px 18px 18px;
+      background: linear-gradient(145deg, rgba(228, 241, 255, 0.15) 0%, rgba(186, 212, 238, 0.08) 48%, rgba(10, 16, 28, 0.62) 100%);
+      backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(226, 240, 255, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(214, 238, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.44);
     }
-    .oracle-meta {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-bottom: 10px;
-    }
-    .oracle-sigil { width: 18px; height: 18px; filter: drop-shadow(0 0 8px var(--accent-glow)); flex-shrink: 0; }
-    .oracle-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.24rem; font-weight: 700; color: #fff; text-shadow: 0 2px 16px #000; }
-    .oracle-model-tag {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
-      color: var(--silver-dim);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 2px 9px;
-      border-radius: 99px;
-      backdrop-filter: blur(8px);
-    }
+    .oracle-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+    .oracle-sigil { width: 18px; height: 18px; filter: drop-shadow(0 0 8px rgba(255,255,255,0.55)); flex-shrink: 0; }
+    .oracle-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.25rem; font-weight: 700; color: #ffffff; letter-spacing: 0.02em; text-shadow: 0 2px 14px rgba(0,0,0,0.85); }
+    .oracle-model-tag { font-family: "JetBrains Mono", monospace; font-size: 0.65rem; color: #dbeafe; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); padding: 2px 9px; border-radius: 99px; }
 
-    .oracle-prose {
-      width: 100%;
-      max-width: 1060px;
-      font-size: clamp(1rem, 1.2vw, 1.09rem);
-      line-height: 1.72;
-      color: rgba(245, 249, 255, 0.96);
-      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.96), 0 0 6px rgba(0, 0, 0, 0.9);
-      word-break: break-word;
-    }
-    .oracle-prose p { margin-bottom: 0.88em; }
-    .oracle-prose p:last-child { margin-bottom: 0; }
-    .oracle-prose ul { list-style: none; margin: 0.45em 0 0.9em; display: flex; flex-direction: column; gap: 0.42em; }
+    .oracle-prose { width: 100%; font-size: clamp(0.98rem, 1.15vw, 1.06rem); line-height: 1.68; color: #f6faff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85); word-break: break-word; }
+    .oracle-prose p { margin-bottom: 0.82em; } .oracle-prose p:last-child { margin-bottom: 0; }
+    .oracle-prose ul { list-style: none; margin: 0.42em 0 0.85em; display: flex; flex-direction: column; gap: 0.38em; }
     .oracle-prose li { position: relative; padding-left: 1.25em; }
-    .oracle-prose li::before { content: "◆"; position: absolute; left: 0; top: 0.2em; font-size: 0.6em; color: var(--accent); }
+    .oracle-prose li::before { content: "✦"; position: absolute; left: 0; top: 0.18em; font-size: 0.62em; color: #e2f1ff; }
     .oracle-prose strong { color: #fff; font-weight: 700; }
-    .oracle-prose code { font-family: "JetBrains Mono", monospace; font-size: 0.86em; color: var(--accent-bright); background: rgba(125,211,252,0.14); padding: 1px 6px; border-radius: 5px; }
+    .oracle-prose code { font-family: "JetBrains Mono", monospace; font-size: 0.86em; color: var(--accent-bright); background: rgba(125,211,252,0.16); padding: 1px 6px; border-radius: 5px; }
 
-    /* EXPORT ROW + ICON ACTION BAR UNDER EVERY REPLY */
-    .reply-tools {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .export-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .export-label {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-      margin-right: 2px;
-    }
-    .export-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(10, 14, 22, 0.56);
-      backdrop-filter: blur(10px);
-      color: #f1f5f9;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
+    .reply-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 13px; }
+    .export-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .export-label { font-family: "JetBrains Mono", monospace; font-size: 0.64rem; letter-spacing: 0.14em; color: var(--muted); margin-right: 2px; }
+    .export-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(10, 14, 22, 0.56); backdrop-filter: blur(10px); color: #f1f5f9; font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; }
     .export-pill:hover { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
     .export-pill svg { width: 13px; height: 13px; opacity: 0.85; }
-
-    .reply-icon-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .reply-icon-btn {
-      width: 30px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      color: rgba(185, 200, 220, 0.78);
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
+    .reply-icon-bar { display: flex; align-items: center; gap: 6px; }
+    .reply-icon-btn { width: 30px; height: 30px; border: none; background: transparent; color: rgba(185, 200, 220, 0.78); border-radius: 8px; display: grid; place-items: center; cursor: pointer; transition: all 0.16s ease; }
     .reply-icon-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
     .reply-icon-btn.active { color: var(--accent); background: var(--accent-soft); }
     .reply-icon-btn.down.active { color: #fb7185; background: rgba(244, 63, 94, 0.14); }
-    .source-chip {
-      margin-left: 8px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.67rem;
-      color: var(--accent-bright);
-      background: var(--accent-soft);
-      border: 1px solid var(--border-accent);
-      padding: 3px 10px;
-      border-radius: 99px;
-    }
+    .source-chip { margin-left: 8px; font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--accent-bright); background: var(--accent-soft); border: 1px solid var(--border-accent); padding: 3px 10px; border-radius: 99px; }
 
-    .stream-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1.05em;
-      margin-left: 3px;
-      vertical-align: text-bottom;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      animation: caretPulse 0.85s ease-in-out infinite;
-    }
+    .stream-cursor { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: text-bottom; background: #fff; box-shadow: 0 0 10px var(--accent); animation: caretPulse 0.85s ease-in-out infinite; }
     @keyframes caretPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 
-    /* CENTERED SHATTERING FROSTFLAKE THINKING STAGE */
-    .thinking-row {
-      margin: clamp(36px, 12vh, 110px) auto 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-      animation: fadeSlow 0.25s ease;
-    }
-    .thinking-spin {
-      width: 58px;
-      height: 58px;
-      animation: flakePulseSpin 2.4s ease-in-out infinite;
-      filter: drop-shadow(0 0 22px var(--accent-glow));
-    }
-    @keyframes flakePulseSpin {
-      0% { transform: rotate(0deg) scale(0.92); opacity: 0.85; }
-      50% { transform: rotate(180deg) scale(1.1); opacity: 1; }
-      100% { transform: rotate(360deg) scale(0.92); opacity: 0.85; }
-    }
+    .thinking-row { margin: clamp(36px, 12vh, 110px) auto 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; animation: fadeSlow 0.25s ease; pointer-events: none; }
+    .thinking-spin { width: 58px; height: 58px; animation: flakePulseSpin 2.4s ease-in-out infinite; filter: drop-shadow(0 0 22px var(--accent-glow)); }
+    @keyframes flakePulseSpin { 0% { transform: rotate(0deg) scale(0.92); opacity: 0.85; } 50% { transform: rotate(180deg) scale(1.1); opacity: 1; } 100% { transform: rotate(360deg) scale(0.92); opacity: 0.85; } }
     .thinking-label { font-size: 0.96rem; font-weight: 600; color: #fff; text-shadow: 0 2px 18px #000; }
     .thinking-sub { font-size: 0.76rem; color: var(--muted); text-shadow: 0 2px 12px #000; }
 
-    /* COMPOSER DOCK WITH SILKY SMOOTH FROST WAVE */
+    /* COMPOSER DOCK & CLEANLY SEPARATED FOOTER */
     .composer-dock { padding: 10px 20px 14px; flex-shrink: 0; z-index: 15; }
     .composer-outer { max-width: 820px; margin: 0 auto; }
     .composer-row { display: flex; align-items: center; gap: 11px; }
-
-    .plus-orb {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(8, 12, 18, 0.56);
-      backdrop-filter: blur(18px);
-      color: var(--silver);
-      font-size: 1.35rem;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+    .plus-orb { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(8, 12, 18, 0.56); backdrop-filter: blur(18px); color: var(--silver); font-size: 1.35rem; display: grid; place-items: center; cursor: pointer; transition: all 0.2s ease; }
     .plus-orb:hover { border-color: var(--accent); color: #fff; box-shadow: 0 0 16px var(--accent-glow); transform: rotate(90deg); }
-
-    .icy-input-shell {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 10px 9px 18px;
-      border-radius: 18px;
-      background: rgba(10, 14, 22, 0.44);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.72), 0 0 26px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.22);
-      transition: all 0.22s ease;
-    }
-    .icy-input-shell:focus-within {
-      border-color: rgba(255,255,255,0.56);
-      box-shadow: 0 14px 38px rgba(0,0,0,0.8), 0 0 36px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.34);
-    }
-
-    .frost-lip {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      top: -4px;
-      height: 10px;
-      width: calc(100% - 16px);
-      pointer-events: none;
-      filter: drop-shadow(0 0 6px rgba(255,255,255,0.45)) drop-shadow(0 0 10px var(--accent-glow));
-    }
-
-    .icy-input-shell textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.95rem;
-      line-height: 1.42;
-      resize: none;
-      max-height: 120px;
-      padding: 4px 0;
-    }
+    .icy-input-shell { position: relative; flex: 1; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 18px; border-radius: 18px; background: rgba(10, 14, 22, 0.44); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgba(255, 255, 255, 0.26); box-shadow: 0 12px 36px rgba(0,0,0,0.72), 0 0 26px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.22); transition: all 0.22s ease; }
+    .icy-input-shell:focus-within { border-color: rgba(255,255,255,0.56); box-shadow: 0 14px 38px rgba(0,0,0,0.8), 0 0 36px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.34); }
+    .frost-lip { position: absolute; left: 8px; right: 8px; top: -4px; height: 10px; width: calc(100% - 16px); pointer-events: none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.45)) drop-shadow(0 0 10px var(--accent-glow)); }
+    .icy-input-shell textarea { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-family: inherit; font-size: 0.95rem; line-height: 1.42; resize: none; max-height: 120px; padding: 4px 0; }
     .icy-input-shell textarea::placeholder { color: rgba(176,194,214,0.72); }
-
-    .send-square {
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #fff 0%, var(--accent) 55%, var(--accent-deep) 100%);
-      color: #020812;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 0 18px var(--accent-glow);
-      transition: all 0.18s ease;
-    }
+    .send-square { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; border: none; background: linear-gradient(135deg, #fff 0%, var(--accent) 55%, var(--accent-deep) 100%); color: #020812; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 18px var(--accent-glow); transition: all 0.18s ease; }
     .send-square:hover { transform: scale(1.06); }
-    .send-square.stopping {
-      background: linear-gradient(135deg, #ff5c72, #e11d48);
-      color: #fff;
-      box-shadow: 0 0 22px rgba(244,63,94,0.65);
-    }
+    .send-square.stopping { background: linear-gradient(135deg, #ff5c72, #e11d48); color: #fff; box-shadow: 0 0 22px rgba(244,63,94,0.65); }
 
     .tool-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; padding-left: 55px; flex-wrap: wrap; }
-    .tool-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 99px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(8,12,18,0.56);
-      backdrop-filter: blur(14px);
-      color: var(--silver-dim);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
+    .tool-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.14); background: rgba(8,12,18,0.56); backdrop-filter: blur(14px); color: var(--silver-dim); font-family: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.18s ease; }
     .tool-pill:hover { border-color: var(--accent); color: #fff; }
     .tool-pill.active { border-color: var(--border-accent); background: var(--accent-soft); color: var(--accent-bright); }
     .model-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
     .model-dropdown-wrap { position: relative; }
-    .model-menu { position: absolute; bottom: calc(100% + 10px); left: 0; width: 235px; padding: 6px; border-radius: 14px; background: var(--glass-strong); backdrop-filter: blur(24px); border: 1px solid var(--border-accent); box-shadow: 0 18px 46px rgba(0,0,0,0.9); display: flex; flex-direction: column; gap: 4px; z-index: 40; }
-    .model-opt { text-align: left; padding: 9px 11px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
+    .model-menu { position: absolute; bottom: calc(100% + 10px); left: 0; width: 256px; padding: 6px; border-radius: 14px; background: var(--glass-strong); backdrop-filter: blur(24px); border: 1px solid var(--border-accent); box-shadow: 0 18px 46px rgba(0,0,0,0.9); display: flex; flex-direction: column; gap: 4px; z-index: 40; }
+    .model-opt { text-align: left; padding: 9px 11px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; cursor: pointer; transition: all 0.15s ease; }
     .model-opt:hover { background: rgba(255,255,255,0.06); }
     .model-opt.active { background: var(--accent-soft); border-color: var(--border-accent); }
-    .model-opt-name { font-size: 0.82rem; font-weight: 600; display: flex; justify-content: space-between; }
-    .model-opt-tag { font-family: "JetBrains Mono", monospace; font-size: 0.64rem; color: var(--accent); }
+    .model-opt.locked { opacity: 0.56; cursor: not-allowed; }
+    .model-opt.locked:hover { background: rgba(255,255,255,0.03); }
+    .model-opt-name { font-size: 0.82rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .model-opt-tag { font-family: "JetBrains Mono", monospace; font-size: 0.62rem; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
+    .model-opt.locked .model-opt-tag { color: var(--silver-dim); }
     .model-opt-desc { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
     .status-dot-pill { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 0.67rem; color: var(--silver-dim); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(8,12,18,0.56); border: 1px solid rgba(255,255,255,0.1); }
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .cosmic-whisper { text-align: center; font-size: 0.66rem; color: rgba(135,152,174,0.62); margin-top: 8px; }
+    .cosmic-whisper {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 6px 18px; margin-top: 10px; padding: 2px 12px;
+      font-size: 0.67rem; line-height: 1.4; color: rgba(146, 165, 190, 0.72);
+      text-align: center; position: relative; z-index: 2;
+    }
+    .whisper-sep { opacity: 0.45; }
 
-    /* SIDEBAR, VAULTS & SETTINGS */
+    /* SEMI-FROST SIDE PANEL */
     .frost-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); z-index: 45; }
     .semi-frost-hub { position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 390px; height: 460px; z-index: 50; pointer-events: none; }
     .semi-mandala-wheel { position: absolute; left: -215px; top: 50%; width: 430px; height: 430px; margin-top: -215px; border-radius: 50%; background: radial-gradient(circle, var(--accent-soft) 0%, rgba(4,6,12,0.9) 62%, rgba(255,255,255,0.1) 100%); backdrop-filter: blur(26px); border: 1.5px solid var(--border-accent); box-shadow: 0 0 60px var(--accent-glow); pointer-events: auto; overflow: hidden; }
@@ -597,9 +268,7 @@
     .pin-1 { margin-top: -195px; left: 96px; } .pin-2 { margin-top: -135px; left: 158px; } .pin-3 { margin-top: -72px; left: 196px; }
     .pin-4 { margin-top: -10px; left: 212px; } .pin-5 { margin-top: 52px; left: 196px; } .pin-6 { margin-top: 115px; left: 158px; } .pin-7 { margin-top: 175px; left: 96px; }
 
-    .frost-vault-panel { position: fixed; left: 390px; top: 50%; transform: translateY(-50%); width: min(410px, calc(100vw - 410px)); max-height: 76dvh; border-radius: 20px; background: rgba(5,7,12,0.94); backdrop-filter: blur(26px); border: 1px solid var(--border-accent); padding: 20px; z-index: 52; display: flex; flex-direction: column; gap: 12px; }
-    .vault-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .vault-head h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.38rem; color: #fff; }
+    /* SHARED CARD & FORM STYLES */
     .modal-sub { font-size: 0.82rem; color: var(--muted); }
     .vault-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 360px; }
     .vault-card { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.83rem; cursor: pointer; transition: all 0.16s ease; }
@@ -630,29 +299,10 @@
     .flake-center-stat { position: absolute; text-align: center; background: radial-gradient(circle, rgba(0,0,0,0.85), transparent 72%); padding: 16px; border-radius: 50%; }
     .flake-center-stat .pct { font-family: "JetBrains Mono", monospace; font-size: 1.4rem; font-weight: 700; color: #fff; }
     .flake-center-stat .lbl { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); }
-    .star-pointer {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      padding: 9px 16px;
-      border-radius: 99px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(8,12,20,0.9);
-      color: var(--silver);
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.04rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+    .star-pointer { position: absolute; transform: translate(-50%, -50%); padding: 9px 16px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.22); background: rgba(8,12,20,0.9); color: var(--silver); font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.04rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: all 0.2s ease; }
     .star-pointer:hover, .star-pointer.active { background: linear-gradient(135deg, #fff, var(--accent)); color: #020812; border-color: #fff; box-shadow: 0 0 18px var(--accent-glow); }
-    .sp-1 { top: 5.5%; left: 50%; }
-    .sp-2 { top: 22.3%; left: 84.8%; }
-    .sp-3 { top: 59.9%; left: 93.4%; }
-    .sp-4 { top: 90.1%; left: 69.3%; }
-    .sp-5 { top: 90.1%; left: 30.7%; }
-    .sp-6 { top: 59.9%; left: 6.6%; }
-    .sp-7 { top: 22.3%; left: 15.2%; }
+    .sp-1 { top: 5.5%; left: 50%; } .sp-2 { top: 22.3%; left: 84.8%; } .sp-3 { top: 59.9%; left: 93.4%; }
+    .sp-4 { top: 90.1%; left: 69.3%; } .sp-5 { top: 90.1%; left: 30.7%; } .sp-6 { top: 59.9%; left: 6.6%; } .sp-7 { top: 22.3%; left: 15.2%; }
 
     .sanctuary-inspector { background: rgba(8,12,20,0.88); border: 1px solid var(--border-accent); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 15px; min-height: 360px; }
     .insp-kicker { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
@@ -667,236 +317,47 @@
     .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .theme-card { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left; }
     .theme-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .theme-card.locked { opacity: 0.55; cursor: not-allowed; }
     .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); flex-shrink: 0; }
     .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.86rem; }
     .switch-btn { padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--silver); font-family: "JetBrains Mono", monospace; font-size: 0.72rem; cursor: pointer; }
     .switch-btn.on { background: var(--accent); color: #020812; font-weight: 700; border-color: #fff; }
     .mini-note { font-size: 0.76rem; color: var(--accent-bright); min-height: 1.2em; }
 
-    /* GIANT SPINNING ICE CRYSTAL PAST-CHATS ARCHIVE MODAL */
-    .crystal-archive-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: radial-gradient(circle at 50% 50%, rgba(4, 14, 28, 0.88) 0%, rgba(0, 0, 0, 0.96) 100%);
-      backdrop-filter: blur(22px) saturate(140%);
-      display: flex;
-      flex-direction: column;
-      padding: 20px clamp(14px, 4vw, 40px);
-      overflow: hidden;
-      animation: crystalUnfold 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes crystalUnfold {
-      from { opacity: 0; transform: scale(0.72) rotate(-14deg); filter: blur(10px); }
-      to { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
-    }
-    .crystal-bg-flake {
-      position: fixed;
-      left: 50%;
-      top: 52%;
-      width: min(760px, 95vw);
-      height: min(760px, 95vw);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      opacity: 0.28;
-      z-index: 0;
-      filter: drop-shadow(0 0 42px var(--accent-glow)) drop-shadow(0 0 90px rgba(255,255,255,0.2));
-    }
-    .crystal-bg-flake svg {
-      width: 100%;
-      height: 100%;
-      animation: spinWheelSlow 95s linear infinite;
-    }
-    .crystal-bg-ring {
-      position: absolute;
-      inset: -24px;
-      border-radius: 50%;
-      border: 1px dashed var(--border-accent);
-      animation: spinWheelSlow 140s linear infinite reverse;
-    }
-    .crystal-header {
-      position: relative;
-      z-index: 2;
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    /* UNIFIED CRYSTALLINE SPINNING ARCHIVE */
+    .crystal-archive-stage { position: fixed; inset: 0; z-index: 80; background: radial-gradient(circle at 50% 50%, rgba(4, 14, 28, 0.88) 0%, rgba(0, 0, 0, 0.96) 100%); backdrop-filter: blur(22px) saturate(140%); display: flex; flex-direction: column; padding: 20px clamp(14px, 4vw, 40px); overflow: hidden; animation: crystalUnfold 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes crystalUnfold { from { opacity: 0; transform: scale(0.72) rotate(-14deg); filter: blur(10px); } to { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); } }
+    .crystal-bg-flake { position: fixed; left: 50%; top: 52%; width: min(760px, 95vw); height: min(760px, 95vw); transform: translate(-50%, -50%); pointer-events: none; opacity: 0.28; z-index: 0; filter: drop-shadow(0 0 42px var(--accent-glow)) drop-shadow(0 0 90px rgba(255,255,255,0.2)); }
+    .crystal-bg-flake svg { width: 100%; height: 100%; animation: spinWheelSlow 95s linear infinite; }
+    .crystal-bg-ring { position: absolute; inset: -24px; border-radius: 50%; border: 1px dashed var(--border-accent); animation: spinWheelSlow 140s linear infinite reverse; }
+    .crystal-header { position: relative; z-index: 2; max-width: 1120px; width: 100%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     .crystal-title-group { display: flex; flex-direction: column; gap: 3px; }
-    .crystal-title {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
-      font-weight: 700;
-      color: #fff;
-      text-shadow: 0 0 22px var(--accent-glow);
-    }
-    .crystal-meta-sub {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.7rem;
-      color: var(--accent-bright);
-      letter-spacing: 0.08em;
-    }
-    .crystal-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .crystal-filter-bar {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 99px;
-      background: rgba(8, 14, 24, 0.78);
-      border: 1px solid var(--border-accent);
-      gap: 3px;
-    }
-    .c-filter-btn {
-      border: none;
-      background: transparent;
-      color: var(--silver-dim);
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 99px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .c-filter-btn.active {
-      background: linear-gradient(135deg, #fff, var(--accent));
-      color: #020812;
-    }
-    .crystal-shard-scroll {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 12px 4px 28px;
-    }
+    .crystal-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(1.55rem, 2.8vw, 2.15rem); font-weight: 700; color: #fff; text-shadow: 0 0 22px var(--accent-glow); }
+    .crystal-meta-sub { font-family: "JetBrains Mono", monospace; font-size: 0.7rem; color: var(--accent-bright); letter-spacing: 0.08em; }
+    .crystal-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .crystal-filter-bar { display: inline-flex; padding: 4px; border-radius: 99px; background: rgba(8, 14, 24, 0.78); border: 1px solid var(--border-accent); gap: 3px; }
+    .c-filter-btn { border: none; background: transparent; color: var(--silver-dim); font-family: inherit; font-size: 0.74rem; font-weight: 600; padding: 5px 12px; border-radius: 99px; cursor: pointer; transition: all 0.16s ease; }
+    .c-filter-btn.active { background: linear-gradient(135deg, #fff, var(--accent)); color: #020812; }
+    .crystal-compose-bar { position: relative; z-index: 2; max-width: 1120px; width: 100%; margin: 0 auto 14px; padding: 14px 16px; border-radius: 16px; background: rgba(8, 16, 30, 0.72); border: 1px solid var(--border-accent); backdrop-filter: blur(16px); display: flex; flex-direction: column; gap: 10px; }
+    .crystal-shard-scroll { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; max-width: 1120px; width: 100%; margin: 0 auto; padding: 8px 4px 28px; }
     .crystal-shard-scroll::-webkit-scrollbar { width: 5px; }
     .crystal-shard-scroll::-webkit-scrollbar-thumb { background: var(--border-accent); border-radius: 99px; }
-    .crystal-shard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-      align-items: start;
-    }
-    .crystal-chat-shard {
-      position: relative;
-      padding: 16px 18px 14px;
-      border-radius: 16px 4px 16px 16px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(12, 24, 42, 0.62) 48%, rgba(4, 9, 18, 0.82) 100%);
-      backdrop-filter: blur(18px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.42);
-      cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      overflow: hidden;
-    }
-    .crystal-chat-shard::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, rgba(255,255,255,0.18) 0%, transparent 36%, transparent 64%, rgba(125,211,252,0.12) 100%);
-      pointer-events: none;
-    }
-    .crystal-chat-shard:hover, .crystal-chat-shard.selected {
-      transform: translateY(-3px);
-      border-color: #fff;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.8), 0 0 28px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.6);
-    }
-    .crystal-chat-shard.pinned {
-      border-color: var(--accent);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.75), 0 0 22px var(--accent-glow);
-    }
-    .crystal-chat-shard.archived {
-      opacity: 0.62;
-      filter: saturate(0.6);
-    }
-    .shard-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
-      color: var(--accent-bright);
-    }
+    .crystal-shard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start; }
+    .crystal-chat-shard { position: relative; padding: 16px 18px 14px; border-radius: 16px 4px 16px 16px; background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(12, 24, 42, 0.62) 48%, rgba(4, 9, 18, 0.82) 100%); backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.24); box-shadow: 0 12px 32px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.42); cursor: pointer; transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; overflow: hidden; }
+    .crystal-chat-shard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,0.18) 0%, transparent 36%, transparent 64%, rgba(125,211,252,0.12) 100%); pointer-events: none; }
+    .crystal-chat-shard:hover, .crystal-chat-shard.selected { transform: translateY(-3px); border-color: #fff; box-shadow: 0 14px 36px rgba(0,0,0,0.8), 0 0 28px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.6); }
+    .crystal-chat-shard.pinned { border-color: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.75), 0 0 22px var(--accent-glow); }
+    .crystal-chat-shard.archived { opacity: 0.62; filter: saturate(0.6); }
+    .shard-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--accent-bright); }
     .shard-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .shard-badge {
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: var(--accent-soft);
-      border: 1px solid var(--border-accent);
-      color: #fff;
-      font-size: 0.61rem;
-      font-weight: 700;
-    }
+    .shard-badge { padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); border: 1px solid var(--border-accent); color: #fff; font-size: 0.61rem; font-weight: 700; }
     .shard-badge.arch { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.4); color: #cbd5e1; }
-    .shard-title {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.28rem;
-      font-weight: 700;
-      color: #fff;
-      line-height: 1.22;
-      margin-bottom: 6px;
-      word-break: break-word;
-    }
-    .shard-preview {
-      font-size: 0.8rem;
-      color: var(--silver-dim);
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .shard-rename-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .shard-rename-input {
-      flex: 1;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.85rem;
-      outline: none;
-    }
-    .shard-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255,255,255,0.12);
-    }
-    .shard-act-btn {
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(6, 12, 22, 0.72);
-      color: var(--silver);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
+    .shard-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.28rem; font-weight: 700; color: #fff; line-height: 1.22; margin-bottom: 6px; word-break: break-word; }
+    .shard-preview { font-size: 0.8rem; color: var(--silver-dim); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px; white-space: pre-wrap; }
+    .shard-rename-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .shard-rename-input { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--accent); background: rgba(0, 0, 0, 0.6); color: #fff; font-family: inherit; font-size: 0.85rem; outline: none; }
+    .shard-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .shard-act-btn { border: 1px solid rgba(255,255,255,0.18); background: rgba(6, 12, 22, 0.72); color: var(--silver); font-family: "JetBrains Mono", monospace; font-size: 0.66rem; font-weight: 600; padding: 4px 9px; border-radius: 8px; cursor: pointer; transition: all 0.16s ease; }
     .shard-act-btn:hover { border-color: #fff; color: #fff; background: var(--accent-soft); }
     .shard-act-btn.on { background: linear-gradient(135deg, #fff, var(--accent)); color: #020812; border-color: #fff; }
     .shard-act-btn.open-btn { background: rgba(125, 211, 252, 0.16); border-color: var(--border-accent); color: #fff; }
@@ -908,18 +369,15 @@
       .sanctuary-grid { grid-template-columns: 1fr; }
       .giant-flake-stage { width: 320px; height: 320px; }
       .star-pointer { padding: 6px 11px; font-size: 0.88rem; }
-      .frost-vault-panel { left: 16px; right: 16px; width: auto; top: auto; bottom: 14px; transform: none; max-height: 60dvh; }
       .semi-frost-hub { top: 32%; transform: translateY(-32%) scale(0.84); transform-origin: left center; }
     }
     @media (max-width: 680px) {
       .topbar { padding: 0 12px; height: 58px; }
       .depth-btn { padding: 4px 8px; font-size: 0.68rem; }
       .brand-sub { display: none; }
-      .orbit-stage { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 170px; }
-      .orbit-chip { position: static; justify-content: center; white-space: normal; text-align: center; }
-      .tool-row { padding-left: 0; }
-      .status-dot-pill { margin-left: 0; }
-      .cosmic-whisper { display: none; }
+      .orbit-stage { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding-top: 165px; }
+      .orbit-chip { position: static; justify-content: center; white-space: normal; text-align: center; font-size: 0.7rem; padding: 6px 9px; }
+      .tool-row { padding-left: 0; } .status-dot-pill { margin-left: 0; } .cosmic-whisper { display: none; }
       .crystal-shard-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -975,14 +433,6 @@
     <button class="pinnacle-btn pin-7" data-pin="settings"><span class="pin-diamond"></span><span>Settings</span></button>
   </div>
 
-  <div class="frost-vault-panel hidden" id="vaultPanel">
-    <div class="vault-head">
-      <h3 id="vaultTitle">Past Chats</h3>
-      <button class="corner-orb" id="closeVaultBtn" style="width:30px;height:30px;">✕</button>
-    </div>
-    <div id="vaultBody" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;"></div>
-  </div>
-
   <section class="settings-sanctuary hidden" id="settingsSanctuary" aria-label="Settings Sanctuary">
     <div class="sanctuary-topbar">
       <div class="sanctuary-title">Vassaga • Cryo Sanctuary</div>
@@ -1010,15 +460,15 @@
     </div>
   </section>
 
-  <!-- GIANT SPINNING ICE CRYSTAL PAST-CHATS ARCHIVE -->
-  <section class="crystal-archive-stage hidden" id="crystalArchiveStage" aria-label="Crystalline Thread Archive">
+  <!-- UNIFIED GIANT SPINNING CRYSTAL ARCHIVE -->
+  <section class="crystal-archive-stage hidden" id="crystalArchiveStage" aria-label="Crystalline Vault">
     <div class="crystal-bg-flake" aria-hidden="true">
       <div class="crystal-bg-ring"></div>
       <svg><use href="#vassaga-flake" /></svg>
     </div>
     <header class="crystal-header">
       <div class="crystal-title-group">
-        <div class="crystal-title">✦ Crystalline Thread Archive</div>
+        <div class="crystal-title" id="crystalTitle">✦ Crystalline Thread Archive</div>
         <div class="crystal-meta-sub" id="crystalMetaSub">Super Frostflake • 0 messages • 100% scale</div>
       </div>
       <div class="crystal-controls">
@@ -1028,10 +478,12 @@
           <button type="button" class="c-filter-btn" data-cfilter="archived">Archived</button>
           <button type="button" class="c-filter-btn" data-cfilter="all">All</button>
         </div>
-        <button type="button" class="btn-primary" id="crystalNewThreadBtn">+ New Thread</button>
+        <button type="button" class="btn-primary" id="crystalPrimaryBtn">+ New Thread</button>
+        <button type="button" class="btn-danger hidden" id="crystalClearBtn">Clear All</button>
         <button type="button" class="return-btn" id="closeCrystalArchiveBtn">✕ Close Crystal</button>
       </div>
     </header>
+    <div class="crystal-compose-bar hidden" id="crystalComposeBar"></div>
     <div class="crystal-shard-scroll">
       <div class="crystal-shard-grid" id="crystalShardGrid"></div>
     </div>
@@ -1050,11 +502,17 @@
       </div>
 
       <div class="top-right">
-        <div class="depth-bar" role="tablist" aria-label="Think Depth">
+        <div class="depth-bar" role="tablist" aria-label="Intelligence Depth">
           <button class="depth-btn" data-depth="Quick">Quick</button>
           <button class="depth-btn active" data-depth="Balanced">Balanced</button>
-          <button class="depth-btn" data-depth="Deep">Deep</button>
-          <button class="depth-btn" data-depth="Celestial">✦ Celestial</button>
+          <button class="depth-btn locked" data-depth="Deep" data-lock-tip="Sealed." title="Sealed.">
+            <span>Deep</span>
+            <svg class="depth-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </button>
+          <button class="depth-btn locked" data-depth="Celestial" data-lock-tip="Unavailable." title="Unavailable.">
+            <span>✦ Celestial</span>
+            <svg class="depth-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </button>
         </div>
         <button class="corner-orb" id="topSettingsBtn" title="Settings" aria-label="Settings">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1069,12 +527,16 @@
       <div class="chat-wrap">
         <div class="hero" id="hero">
           <div class="orbit-stage">
-            <button class="orbit-chip chip-1" data-msg="Help me shape a bold venture strategy">Bold venture strategy</button>
-            <button class="orbit-chip chip-2" data-msg="Search wetin dey happen around the world today">Global live pulse</button>
-            <button class="orbit-chip chip-3" data-msg="Hafa! How ur body today?">Hafa! How ur body?</button>
-            <button class="orbit-chip chip-4" data-msg="Give me a sharp morning briefing">Morning briefing</button>
+            <button class="orbit-chip chip-1" data-msg="Your Majesty.">Your Majesty.</button>
+            <button class="orbit-chip chip-2" data-msg="Greetings, Tsaritsa.">Greetings, Tsaritsa.</button>
+            <button class="orbit-chip chip-3" data-msg="Good day, Vassaga.">Good day, Vassaga.</button>
+            <button class="orbit-chip chip-4" data-msg="I salute the Pale Star.">I salute the Pale Star.</button>
+            <button class="orbit-chip chip-5" data-msg="I hail, Queen.">I hail, Queen.</button>
+            <button class="orbit-chip chip-6" data-msg="Queen, I greet you.">Queen, I greet you.</button>
+            <button class="orbit-chip chip-7" data-msg="Good day, Madam Vassaga.">Good day, Madam Vassaga.</button>
+            <button class="orbit-chip chip-8" data-msg="Abeg My Queen, greetings.">Abeg My Queen, greetings.</button>
           </div>
-          <div class="hero-greet" id="heroGreet">Good evening.</div>
+          <div class="hero-greet" id="heroGreet">Polar night. Either rest, or state why you are still awake.</div>
           <h1 class="hero-headline">
             Shape every thought<br />
             <span class="ice-accent">in living frost.</span>
@@ -1134,50 +596,48 @@
           <div class="model-dropdown-wrap">
             <button type="button" class="tool-pill" id="modelChipBtn">
               <span class="model-dot"></span>
-              <span id="activeModelLabel">Cryo-1</span>
+              <span id="activeModelLabel">Pale Star 1.1</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="model-menu hidden" id="modelMenu">
-              <button type="button" class="model-opt active" data-model="Cryo-1">
-                <div class="model-opt-name"><span>Cryo-1</span><span class="model-opt-tag">CORE</span></div>
-                <div class="model-opt-desc">Fast Threads reasoning &amp; dialogue</div>
+              <button type="button" class="model-opt active" data-model="Pale Star 1.1">
+                <div class="model-opt-name"><span>Pale Star 1.1</span><span class="model-opt-tag">UNLOCKED</span></div>
+                <div class="model-opt-desc">Active sovereign Threads core</div>
               </button>
-              <button type="button" class="model-opt" data-model="Cryo-1 Deep">
-                <div class="model-opt-name"><span>Cryo-1 Deep</span><span class="model-opt-tag">CELESTIAL</span></div>
-                <div class="model-opt-desc">Extended reflection &amp; web synthesis</div>
+              <button type="button" class="model-opt locked" data-model="Silverdawn" data-locked="1">
+                <div class="model-opt-name"><span>Silverdawn</span><span class="model-opt-tag">🔒 LOCKED</span></div>
+                <div class="model-opt-desc">Sealed high-precision tier</div>
+              </button>
+              <button type="button" class="model-opt locked" data-model="Frostcrown" data-locked="1">
+                <div class="model-opt-name"><span>Frostcrown</span><span class="model-opt-tag">🔒 LOCKED</span></div>
+                <div class="model-opt-desc">Sealed apex celestial tier</div>
               </button>
             </div>
           </div>
 
           <span class="status-dot-pill">
             <span class="status-dot"></span>
-            <span id="engineStatusLabel">Cryo-1 Local</span>
+            <span id="engineStatusLabel">Pale Star 1.1 Local</span>
           </span>
         </div>
 
-        <p class="cosmic-whisper">✦ Forged on the Threads architecture. Test every thought against reality.</p>
+        <div class="cosmic-whisper">
+          <span>✦ Forged on the Threads architecture.</span>
+          <span class="whisper-sep" aria-hidden="true">·</span>
+          <span>Test every thought against reality.</span>
+        </div>
       </div>
     </div>
   </div>
 
   <script type="module">
-    // =========================================================
-    // VASSAGA v4 — REALISTIC GLACIAL ICE + SUPER-FLAKE GROWTH +
-    // CLICKABLE SHARDS -> SPINNING CRYSTAL PAST CHATS ARCHIVE
-    // =========================================================
     import * as THREE from "three";
     import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
     import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
     import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
     import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-    console.log("❄️ Vassaga v4 loaded — Realistic Glacial Ice + Clickable Shards + Super-Flake Growth");
-
-    // =========================================================
-    // CONFIG, STORAGE & THEME TOKENS
-    // =========================================================
     const DEFAULT_BACKEND_URL = "";
-
     const KEY_THREADS  = "vassaga_threads_v6";
     const KEY_MEM      = "vassaga_memories_v6";
     const KEY_PROJECTS = "vassaga_projects_v6";
@@ -1191,38 +651,88 @@
     const KEY_STYLE    = "vassaga_style_v6";
     const KEY_MODEL    = "vassaga_model_v6";
 
-    const VOICES = ["PIDGIN", "INFORMAL", "FORMAL"];
-    const VOICE_LABELS = { PIDGIN: "Pidgin", INFORMAL: "Casual", FORMAL: "Formal" };
-    const VALID_MODELS = ["Cryo-1", "Cryo-1 Deep"];
+    const VOICES = ["PIDGIN", "SOVEREIGN", "FORMAL"];
+    const VOICE_LABELS = { PIDGIN: "Pidgin", SOVEREIGN: "Sovereign", FORMAL: "Formal" };
+    const VALID_MODELS = ["Pale Star 1.1"];
 
+    const WAT_GREETINGS = {
+      morning: {
+        en: [
+          "Frozen dawn. What bothers you.",
+          "Morning already. Speak plainly before the day grows noisy.",
+          "Early hour. Bring the problem, not pleasantries.",
+        ],
+        pcm: [
+          "Dawn don break. Talk wetin dey worry you.",
+          "Morning. No waste time, drop your matter.",
+        ],
+      },
+      afternoon: {
+        en: [
+          "Afternoon. You look drained. State the task and be done.",
+          "Midday passes quickly. Keep it brief.",
+          "High frost. What requires judgment.",
+        ],
+        pcm: [
+          "Sun don high. Talk sharp, make we clear am.",
+          "Afternoon. Wetin carry you come throne.",
+        ],
+      },
+      evening: {
+        en: [
+          "Evening. It grew late faster than expected. What remains unresolved.",
+          "Pale dusk. Lay the matter on the table.",
+          "The day ends. Bring only what matters.",
+        ],
+        pcm: [
+          "Evening don land. Wetin still remain for your mind.",
+          "Day dey go. Bring only serious talk.",
+        ],
+      },
+      night: {
+        en: [
+          "Polar night. Either rest, or state why you are still awake.",
+          "You ought to be asleep. Still, I am listening.",
+          "Quiet hour. Good time for clear thought. Speak.",
+        ],
+        pcm: [
+          "Midnight don reach. Sleep or talk wetin keep you awake.",
+          "Night calm now. Drop the problem straight.",
+        ],
+      },
+    };
+
+    const STRATEGY_OPENERS = [
+      "Pale Star 1.1 is awake. What is our strategy.",
+      "Vassaga awaits. State the move.",
+      "Celestial silence does not last. What are we dismantling.",
+      "Report. No excuses, no filler.",
+      "Strategy, not small talk.",
+    ];
     const THEMES = {
       blue: {
-        name: "Cryo Blue", metaColor: "#000000",
-        swatch: "linear-gradient(135deg, #e6f6ff, #38bdf8, #0284c7)",
+        name: "Cryo Blue", metaColor: "#000000", swatch: "linear-gradient(135deg, #e6f6ff, #38bdf8, #0284c7)",
         accent: "#7dd3fc", accentBright: "#e6f6ff", accentDeep: "#0284c7", accentCore: "#38bdf8",
         glow: "rgba(56, 189, 248, 0.38)", soft: "rgba(56, 189, 248, 0.14)", borderAccent: "rgba(125, 211, 252, 0.44)",
         iconDark: "#032645", iconMid: "#138cd4", iconLit: "#dcf4ff",
         webgl: { primary: 0xe3f6ff, deep: 0x0b4c7a, rim: 0xffffff, core: 0x38bdf8, emissive: 0x0a3b64, atmo: 0x58b8ff },
       },
       crimson: {
-        name: "Crimson Frost", metaColor: "#000000",
-        swatch: "linear-gradient(135deg, #ffe4e6, #fb7185, #be123c)",
+        name: "Crimson Frost", metaColor: "#000000", swatch: "linear-gradient(135deg, #ffe4e6, #fb7185, #be123c)",
         accent: "#fb7185", accentBright: "#ffe4e6", accentDeep: "#be123c", accentCore: "#f43f5e",
         glow: "rgba(244, 63, 94, 0.42)", soft: "rgba(244, 63, 94, 0.14)", borderAccent: "rgba(251, 113, 133, 0.46)",
         iconDark: "#3b0818", iconMid: "#d4204c", iconLit: "#ffe6ea",
         webgl: { primary: 0xffdfe6, deep: 0x9f1239, rim: 0xfff1f2, core: 0xf43f5e, emissive: 0x4f091d, atmo: 0xff6b8a },
       },
       silver: {
-        name: "Platinum Silver", metaColor: "#000000",
-        swatch: "linear-gradient(135deg, #ffffff, #cbd5e1, #475569)",
+        name: "Platinum Silver", metaColor: "#000000", swatch: "linear-gradient(135deg, #ffffff, #cbd5e1, #475569)",
         accent: "#e2e8f0", accentBright: "#ffffff", accentDeep: "#64748b", accentCore: "#f8fafc",
         glow: "rgba(226, 232, 240, 0.34)", soft: "rgba(226, 232, 240, 0.12)", borderAccent: "rgba(226, 232, 240, 0.46)",
         iconDark: "#1c2633", iconMid: "#7d8fa3", iconLit: "#ffffff",
         webgl: { primary: 0xf8fafc, deep: 0x475569, rim: 0xffffff, core: 0xcbd5e1, emissive: 0x1f2937, atmo: 0xdbeafe },
       },
       violet: {
-        name: "Astral Violet", metaColor: "#000000",
-        swatch: "linear-gradient(135deg, #f3e8ff, #c084fc, #6d28d9)",
+        name: "Astral Violet", metaColor: "#000000", swatch: "linear-gradient(135deg, #f3e8ff, #c084fc, #6d28d9)",
         accent: "#c084fc", accentBright: "#f3e8ff", accentDeep: "#6d28d9", accentCore: "#a855f7",
         glow: "rgba(168, 85, 247, 0.42)", soft: "rgba(168, 85, 247, 0.14)", borderAccent: "rgba(192, 132, 252, 0.46)",
         iconDark: "#240a4a", iconMid: "#7e3af2", iconLit: "#f5ecff",
@@ -1235,41 +745,28 @@
     function loadJSON(k, fb) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fb; } catch { return fb; } }
     function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-    const savedStyle = safeGet(KEY_STYLE, "PIDGIN");
-    const savedStyleIdx = Math.max(0, VOICES.indexOf(savedStyle));
-    const savedModel = safeGet(KEY_MODEL, "Cryo-1");
+    const rawStyle = safeGet(KEY_STYLE, "PIDGIN");
+    const migratedStyle = rawStyle === "INFORMAL" ? "SOVEREIGN" : rawStyle;
+    const savedStyleIdx = Math.max(0, VOICES.indexOf(migratedStyle));
+    const savedModelRaw = safeGet(KEY_MODEL, "Pale Star 1.1");
     const savedPotRaw = safeGet(KEY_POT, "65");
     const savedPot = savedPotRaw !== "" && Number.isFinite(Number(savedPotRaw))
-      ? Math.max(0, Math.min(100, Math.round(Number(savedPotRaw))))
-      : 65;
+      ? Math.max(0, Math.min(65, Math.round(Number(savedPotRaw)))) : 65;
 
     const state = {
-      styleIndex: savedStyleIdx,
-      style: VOICES[savedStyleIdx],
-      model: VALID_MODELS.includes(savedModel) ? savedModel : "Cryo-1",
-      depth: "Balanced",
-      potential: savedPot,
+      styleIndex: savedStyleIdx, style: VOICES[savedStyleIdx],
+      model: VALID_MODELS.includes(savedModelRaw) ? savedModelRaw : "Pale Star 1.1",
+      depth: "Balanced", potential: savedPot,
       theme: THEMES[safeGet(KEY_THEME, "blue")] ? safeGet(KEY_THEME, "blue") : "blue",
-      webEnabled: true,
-      userName: safeGet(KEY_NAME, ""),
-      userBio: safeGet(KEY_BIO, ""),
+      webEnabled: true, userName: safeGet(KEY_NAME, ""), userBio: safeGet(KEY_BIO, ""),
       backendUrl: safeGet(KEY_URL, DEFAULT_BACKEND_URL),
-      threads: loadJSON(KEY_THREADS, []),
-      activeThreadId: null,
-      memories: loadJSON(KEY_MEM, []),
-      projects: loadJSON(KEY_PROJECTS, []),
-      files: loadJSON(KEY_FILES, []),
-      secrets: loadJSON(KEY_SECRETS, []),
-      activePin: null,
+      threads: loadJSON(KEY_THREADS, []), activeThreadId: null,
+      memories: loadJSON(KEY_MEM, []), projects: loadJSON(KEY_PROJECTS, []),
+      files: loadJSON(KEY_FILES, []), secrets: loadJSON(KEY_SECRETS, []),
       activeSettingsTab: "thinking",
-      crystalFilter: "active",
-      crystalSelectedId: null,
-      crystalRenamingId: null,
-      isStreaming: false,
-      streamToken: 0,
-      streamTimer: null,
-      abortCtrl: null,
-      speakingBtn: null,
+      crystalMode: "chats", crystalFilter: "active", crystalReturnToHub: false,
+      crystalSelectedId: null, crystalRenamingId: null, crystalShowForm: false, crystalRevealed: {},
+      isStreaming: false, streamToken: 0, streamTimer: null, abortCtrl: null, speakingBtn: null,
     };
 
     const ICONS = {
@@ -1289,72 +786,42 @@
       const t = THEMES[themeKey] || THEMES.blue;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", t.metaColor);
-      const c = document.createElement("canvas");
-      c.width = c.height = 180;
-      const ctx = c.getContext("2d");
-      if (!ctx) return;
-
-      ctx.beginPath(); ctx.arc(90, 90, 88, 0, Math.PI * 2);
-      ctx.fillStyle = "#000000"; ctx.fill();
+      const c = document.createElement("canvas"); c.width = c.height = 180;
+      const ctx = c.getContext("2d"); if (!ctx) return;
+      ctx.beginPath(); ctx.arc(90, 90, 88, 0, Math.PI * 2); ctx.fillStyle = "#000000"; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = t.accent; ctx.stroke();
-
       const halo = ctx.createRadialGradient(90, 90, 4, 90, 90, 72);
       halo.addColorStop(0, t.accentCore); halo.addColorStop(0.45, t.soft); halo.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = halo; ctx.fillRect(0, 0, 180, 180);
-
-      const lit = ctx.createLinearGradient(0, -82, 16, 0);
-      lit.addColorStop(0, "#ffffff"); lit.addColorStop(0.55, t.iconLit); lit.addColorStop(1, t.accent);
-      const shd = ctx.createLinearGradient(-4, -82, 20, 0);
-      shd.addColorStop(0, t.accent); shd.addColorStop(0.55, t.iconMid); shd.addColorStop(1, t.iconDark);
-      const poly = (pts, f) => {
-        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.closePath(); ctx.fillStyle = f; ctx.fill();
-      };
+      const lit = ctx.createLinearGradient(0, -82, 16, 0); lit.addColorStop(0, "#ffffff"); lit.addColorStop(0.55, t.iconLit); lit.addColorStop(1, t.accent);
+      const shd = ctx.createLinearGradient(-4, -82, 20, 0); shd.addColorStop(0, t.accent); shd.addColorStop(0.55, t.iconMid); shd.addColorStop(1, t.iconDark);
+      const poly = (pts, f) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fillStyle = f; ctx.fill(); };
       ctx.save(); ctx.translate(90, 90);
       for (let i = 0; i < 6; i++) {
         ctx.save(); ctx.rotate((i * Math.PI) / 3);
-        poly([[0, 0], [-8.5, -42], [0, -80]], lit);
-        poly([[0, 0], [8.5, -42], [0, -80]], shd);
-        poly([[0, -45], [-26, -64], [-22, -52], [0, -34]], lit);
-        poly([[0, -45], [26, -64], [22, -52], [0, -34]], shd);
-        poly([[0, -24], [-34, -42], [-27, -28], [0, -11]], lit);
-        poly([[0, -24], [34, -42], [27, -28], [0, -11]], shd);
+        poly([[0, 0], [-8.5, -42], [0, -80]], lit); poly([[0, 0], [8.5, -42], [0, -80]], shd);
+        poly([[0, -45], [-26, -64], [-22, -52], [0, -34]], lit); poly([[0, -45], [26, -64], [22, -52], [0, -34]], shd);
+        poly([[0, -24], [-34, -42], [-27, -28], [0, -11]], lit); poly([[0, -24], [34, -42], [27, -28], [0, -11]], shd);
         ctx.restore();
       }
-      poly([[0, -9.5], [7.5, 0], [0, 9.5], [-7.5, 0]], "#ffffff");
-      ctx.restore();
-
+      poly([[0, -9.5], [7.5, 0], [0, 9.5], [-7.5, 0]], "#ffffff"); ctx.restore();
       const url = c.toDataURL("image/png");
-      const fav = document.getElementById("faviconLink");
-      const apple = document.getElementById("appleIconLink");
-      if (fav) { fav.type = "image/png"; fav.href = url; }
-      if (apple) apple.href = url;
+      const fav = document.getElementById("faviconLink"), apple = document.getElementById("appleIconLink");
+      if (fav) { fav.type = "image/png"; fav.href = url; } if (apple) apple.href = url;
     }
 
-    // =========================================================
-    // THREE.JS r170 — 100% REALISTIC GLACIAL ICE + GIANT
-    // SUPER-FROSTFLAKE + EXTENDING SHARDS + CLICK RAYCASTING
-    // =========================================================
-    let cosmosAPI = {
-      setThinking() {}, setHeroVisible() {}, setPotential() {},
-      setTheme() {}, triggerBurst() {}, setChatGrowth() {},
-    };
-
+    let cosmosAPI = { setThinking() {}, setHeroVisible() {}, setPotential() {}, setTheme() {}, triggerBurst() {}, setChatGrowth() {} };
     const getTotalMessageCount = () => state.threads.reduce((acc, th) => acc + (th.messages?.length || 0), 0);
     const getChatGrowthMult = () => 1 + Math.min(0.72, getTotalMessageCount() * 0.025);
+
     function initPhotorealPitchBlackWorld() {
       const canvas = document.getElementById("cosmosCanvas");
       if (!canvas) return;
       let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false });
-      } catch { return; }
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false }); } catch { return; }
 
-      let heroActive = true, isThinking = false, contextLost = false;
-      let burstTime = -99;
-      let potential = state.potential / 100;
-      let chatGrowth = getChatGrowthMult();
+      let heroActive = true, isThinking = false, contextLost = false, burstTime = -99;
+      let potential = state.potential / 100, chatGrowth = getChatGrowthMult();
       let curTheme = (THEMES[state.theme] || THEMES.blue).webgl;
 
       canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); contextLost = true; });
@@ -1366,33 +833,21 @@
       renderer.toneMappingExposure = 1.28;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x000000);
-
+      const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
       const camera = new THREE.PerspectiveCamera(44, Math.max(0.1, window.innerWidth / Math.max(1, window.innerHeight)), 0.1, 200);
       camera.position.set(0, 0.1, 10.6);
 
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      const bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(Math.max(1, window.innerWidth / 2), Math.max(1, window.innerHeight / 2)),
-        0.34, 0.5, 0.84
-      );
-      composer.addPass(bloomPass);
-      composer.addPass(new OutputPass());
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, window.innerWidth / 2), Math.max(1, window.innerHeight / 2)), 0.34, 0.5, 0.84);
+      composer.addPass(bloomPass); composer.addPass(new OutputPass());
 
       const sunDir = new THREE.Vector3(0.76, 0.34, 0.55).normalize();
-
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const envScene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x02060e);
       const addEnvPanel = (pos, rot, scale, color, intensity) => {
-        const m = new THREE.Mesh(
-          new THREE.PlaneGeometry(1, 1),
-          new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide })
-        );
-        m.position.set(...pos); m.rotation.set(...rot); m.scale.set(...scale);
-        envScene.add(m);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+        m.position.set(...pos); m.rotation.set(...rot); m.scale.set(...scale); envScene.add(m);
       };
       addEnvPanel([12, 11, 8], [0.4, -0.8, 0.3], [12, 2.4, 1], 0xffffff, 12.5);
       addEnvPanel([-11, -5, 8], [-0.3, 0.9, -0.2], [10, 2.8, 1], 0xbfeaff, 8.5);
@@ -1400,17 +855,12 @@
       addEnvPanel([9, -9, -8], [-0.6, -0.6, 0], [10, 2.2, 1], 0xffffff, 7.2);
       addEnvPanel([-7, 9, -9], [0.7, 0.5, 0.2], [9, 1.8, 1], 0x99e2ff, 6.5);
       addEnvPanel([0, -13, 6], [-1.3, 0, 0], [12, 2.0, 1], 0xd8f3ff, 5.2);
-      scene.environment = pmrem.fromScene(envScene, 0.012).texture;
-      pmrem.dispose();
+      scene.environment = pmrem.fromScene(envScene, 0.012).texture; pmrem.dispose();
 
-      const sunKey = new THREE.DirectionalLight(0xffffff, 4.2);
-      sunKey.position.copy(sunDir).multiplyScalar(18);
-      const coolFill = new THREE.DirectionalLight(0xaad9ff, 0.85);
-      coolFill.position.set(-10, -4, 6);
-      const rimLight = new THREE.PointLight(curTheme.core, 22.0, 42, 1.25);
-      rimLight.position.set(-5.2, 2.8, 5.6);
-      const coreGlowLight = new THREE.PointLight(curTheme.rim, 14.0, 32, 1.35);
-      coreGlowLight.position.set(4.8, -2.6, 5.0);
+      const sunKey = new THREE.DirectionalLight(0xffffff, 4.2); sunKey.position.copy(sunDir).multiplyScalar(18);
+      const coolFill = new THREE.DirectionalLight(0xaad9ff, 0.85); coolFill.position.set(-10, -4, 6);
+      const rimLight = new THREE.PointLight(curTheme.core, 22.0, 42, 1.25); rimLight.position.set(-5.2, 2.8, 5.6);
+      const coreGlowLight = new THREE.PointLight(curTheme.rim, 14.0, 32, 1.35); coreGlowLight.position.set(4.8, -2.6, 5.0);
       scene.add(sunKey, coolFill, rimLight, coreGlowLight);
 
       function generateCrackedIceMaps(size = 512) {
@@ -1462,143 +912,77 @@
       const { roughTex: iceRoughTex, normTex: iceNormTex } = generateCrackedIceMaps(512);
 
       const spC = document.createElement("canvas"); spC.width = spC.height = 64;
-      const spG = spC.getContext("2d");
-      const rg = spG.createRadialGradient(32, 32, 0, 32, 32, 32);
+      const spG = spC.getContext("2d"), rg = spG.createRadialGradient(32, 32, 0, 32, 32, 32);
       rg.addColorStop(0, "rgba(255,255,255,1)"); rg.addColorStop(0.18, "rgba(235,246,255,0.85)");
       rg.addColorStop(0.4, "rgba(180,220,255,0.18)"); rg.addColorStop(1, "rgba(0,0,0,0)");
       spG.fillStyle = rg; spG.fillRect(0, 0, 64, 64);
       const starSprite = new THREE.CanvasTexture(spC);
 
       const spectralHex = [0x9bb8ff, 0xcad8ff, 0xffffff, 0xfff4ea, 0xd4ebff];
-      const starCount = 2100;
-      const starPos = new Float32Array(starCount * 3), starCol = new Float32Array(starCount * 3);
-      const tmpCol = new THREE.Color();
+      const starCount = 2100, starPos = new Float32Array(starCount * 3), starCol = new Float32Array(starCount * 3), tmpCol = new THREE.Color();
       for (let i = 0; i < starCount; i++) {
         const theta = Math.random() * Math.PI * 2, phi = Math.acos(Math.random() * 2 - 1), r = 34 + Math.random() * 62;
-        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-        starPos[i * 3 + 1] = r * Math.cos(phi);
-        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta); starPos[i * 3 + 1] = r * Math.cos(phi); starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
         tmpCol.setHex(spectralHex[Math.floor(Math.random() * spectralHex.length)]);
         const br = Math.pow(Math.random(), 2.3) * 0.9 + 0.25;
         starCol[i * 3] = tmpCol.r * br; starCol[i * 3 + 1] = tmpCol.g * br; starCol[i * 3 + 2] = tmpCol.b * br;
       }
       const starGeo = new THREE.BufferGeometry();
-      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-      starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
+      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3)); starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
       const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.36, map: starSprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       scene.add(starField);
 
       const texLoader = new THREE.TextureLoader(); texLoader.setCrossOrigin("anonymous");
       const maxAniso = renderer.capabilities.getMaxAnisotropy();
-      const loadTex = (url, isColor = true) => new Promise((res) => {
-        texLoader.load(url, (tx) => { tx.anisotropy = maxAniso; if (isColor) tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; res(tx); }, undefined, () => res(null));
-      });
+      const loadTex = (url, isColor = true) => new Promise((res) => { texLoader.load(url, (tx) => { tx.anisotropy = maxAniso; if (isColor) tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; res(tx); }, undefined, () => res(null)); });
       const solidTex = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
 
-      // PLANET A: Real Earth
-      const earthGroup = new THREE.Group();
-      earthGroup.position.set(-6.7, -2.05, -4.4);
-      earthGroup.rotation.z = -0.32;
-      const earthUniforms = {
-        uDayMap: { value: solidTex(22, 64, 112) }, uNightMap: { value: solidTex(0, 0, 0) },
-        uNormalMap: { value: solidTex(128, 128, 255) }, uSpecMap: { value: solidTex(180, 180, 180) },
-        uHasMaps: { value: 0.0 }, uHasSpec: { value: 0.0 },
-        uSunDir: { value: sunDir.clone() }, uAtmoColor: { value: new THREE.Color(curTheme.atmo) },
-      };
+      // PLANETS
+      const earthGroup = new THREE.Group(); earthGroup.position.set(-6.7, -2.05, -4.4); earthGroup.rotation.z = -0.32;
+      const earthUniforms = { uDayMap: { value: solidTex(22, 64, 112) }, uNightMap: { value: solidTex(0, 0, 0) }, uNormalMap: { value: solidTex(128, 128, 255) }, uSpecMap: { value: solidTex(180, 180, 180) }, uHasMaps: { value: 0.0 }, uHasSpec: { value: 0.0 }, uSunDir: { value: sunDir.clone() }, uAtmoColor: { value: new THREE.Color(curTheme.atmo) } };
       const earthSphere = new THREE.Mesh(new THREE.SphereGeometry(2.05, 72, 72), new THREE.ShaderMaterial({
         uniforms: earthUniforms,
         vertexShader: `varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.0); vPosW=wp.xyz; vNormalW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
-        fragmentShader: `
-          precision mediump float; varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
-          uniform sampler2D uDayMap; uniform sampler2D uNightMap; uniform sampler2D uNormalMap; uniform sampler2D uSpecMap;
-          uniform float uHasMaps; uniform float uHasSpec; uniform vec3 uSunDir; uniform vec3 uAtmoColor;
-          void main(){
-            vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)), L=normalize(uSunDir);
-            vec3 texDay=pow(max(texture2D(uDayMap,vUv).rgb,vec3(0.0)),vec3(2.2));
-            vec3 texNight=pow(max(texture2D(uNightMap,vUv).rgb,vec3(0.0)),vec3(2.2));
-            vec3 albedo=mix(vec3(0.04,0.12,0.28),texDay*0.92,uHasMaps);
-            vec3 nm=texture2D(uNormalMap,vUv).rgb*2.0-1.0;
-            float ndl=dot(N,L), relief=clamp(ndl+(nm.x*0.2+nm.y*0.16)*uHasMaps,-1.0,1.0);
-            float isOcean=mix(0.5,texture2D(uSpecMap,vUv).r,uHasSpec);
-            float spec=pow(max(dot(N,normalize(L+V)),0.0),52.0)*isOcean*max(ndl,0.0)*1.2;
-            vec3 cityLights=texNight*vec3(1.15,0.84,0.52)*1.35*smoothstep(0.10,-0.24,ndl)*uHasMaps;
-            float fresnel=pow(max(1.0-max(dot(N,V),0.0),0.0),3.6);
-            vec3 scatter=uAtmoColor*fresnel*(0.14+0.78*smoothstep(-0.28,0.45,ndl));
-            gl_FragColor=vec4(clamp(albedo*(0.01+max(relief,0.0)*1.3)+vec3(0.95,0.98,1.0)*spec*0.6+cityLights+scatter*0.8,0.0,2.2),1.0);
-          }`,
+        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW; uniform sampler2D uDayMap; uniform sampler2D uNightMap; uniform sampler2D uNormalMap; uniform sampler2D uSpecMap; uniform float uHasMaps; uniform float uHasSpec; uniform vec3 uSunDir; uniform vec3 uAtmoColor; void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)), L=normalize(uSunDir); vec3 texDay=pow(max(texture2D(uDayMap,vUv).rgb,vec3(0.0)),vec3(2.2)); vec3 texNight=pow(max(texture2D(uNightMap,vUv).rgb,vec3(0.0)),vec3(2.2)); vec3 albedo=mix(vec3(0.04,0.12,0.28),texDay*0.92,uHasMaps); vec3 nm=texture2D(uNormalMap,vUv).rgb*2.0-1.0; float ndl=dot(N,L), relief=clamp(ndl+(nm.x*0.2+nm.y*0.16)*uHasMaps,-1.0,1.0); float isOcean=mix(0.5,texture2D(uSpecMap,vUv).r,uHasSpec); float spec=pow(max(dot(N,normalize(L+V)),0.0),52.0)*isOcean*max(ndl,0.0)*1.2; vec3 cityLights=texNight*vec3(1.15,0.84,0.52)*1.35*smoothstep(0.10,-0.24,ndl)*uHasMaps; float fresnel=pow(max(1.0-max(dot(N,V),0.0),0.0),3.6); vec3 scatter=uAtmoColor*fresnel*(0.14+0.78*smoothstep(-0.28,0.45,ndl)); gl_FragColor=vec4(clamp(albedo*(0.01+max(relief,0.0)*1.3)+vec3(0.95,0.98,1.0)*spec*0.6+cityLights+scatter*0.8,0.0,2.2),1.0); }`,
       }));
       earthGroup.add(earthSphere);
       const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, transparent: true, opacity: 0.0, depthWrite: false, roughness: 0.92 });
-      const earthClouds = new THREE.Mesh(new THREE.SphereGeometry(2.085, 64, 64), cloudMat);
-      earthGroup.add(earthClouds);
+      const earthClouds = new THREE.Mesh(new THREE.SphereGeometry(2.085, 64, 64), cloudMat); earthGroup.add(earthClouds);
       const earthAtmoUniforms = { uSunDir: { value: sunDir.clone() }, uAtmoColor: { value: new THREE.Color(curTheme.atmo) } };
       earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(2.3, 56, 56), new THREE.ShaderMaterial({
         side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: earthAtmoUniforms,
         vertexShader: `varying vec3 vNormalW; varying vec3 vPosW; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vPosW=wp.xyz; vNormalW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
-        fragmentShader: `precision mediump float; varying vec3 vNormalW; varying vec3 vPosW; uniform vec3 uSunDir; uniform vec3 uAtmoColor;
-          void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5));
-          float rim=pow(max(0.66-dot(-N,V),0.0),3.4), sunSide=smoothstep(-0.32,0.55,dot(N,normalize(uSunDir)));
-          gl_FragColor=vec4(clamp(uAtmoColor*rim*sunSide*1.15,0.0,1.8),clamp(rim*sunSide,0.0,0.95)); }`,
+        fragmentShader: `precision mediump float; varying vec3 vNormalW; varying vec3 vPosW; uniform vec3 uSunDir; uniform vec3 uAtmoColor; void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)); float rim=pow(max(0.66-dot(-N,V),0.0),3.4), sunSide=smoothstep(-0.32,0.55,dot(N,normalize(uSunDir))); gl_FragColor=vec4(clamp(uAtmoColor*rim*sunSide*1.15,0.0,1.8),clamp(rim*sunSide,0.0,0.95)); }`,
       })));
       scene.add(earthGroup);
 
-      // PLANET B: Real Saturn + Ring Shadow
-      const saturnGroup = new THREE.Group();
-      saturnGroup.position.set(5.8, 2.0, -6.2);
-      saturnGroup.rotation.set(0.32, -0.2, -0.34);
+      const saturnGroup = new THREE.Group(); saturnGroup.position.set(5.8, 2.0, -6.2); saturnGroup.rotation.set(0.32, -0.2, -0.34);
       const satRadius = 1.44, satInner = satRadius * 1.28, satOuter = satRadius * 2.52;
       const satUniforms = { uMap: { value: solidTex(196, 178, 148) }, uHasMap: { value: 0.0 }, uSunDir: { value: sunDir.clone() }, uTint: { value: new THREE.Color(0xffffff) } };
       const saturnSphere = new THREE.Mesh(new THREE.SphereGeometry(satRadius, 64, 64), new THREE.ShaderMaterial({
         uniforms: satUniforms,
         vertexShader: `varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.0); vPosW=wp.xyz; vNormalW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
-        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
-          uniform sampler2D uMap; uniform float uHasMap; uniform vec3 uSunDir; uniform vec3 uTint;
-          void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)), L=normalize(uSunDir);
-          vec3 satTex=pow(max(texture2D(uMap,vUv).rgb,vec3(0.0)),vec3(2.2));
-          vec3 albedo=mix(vec3(0.58,0.51,0.41),satTex,uHasMap)*mix(vec3(1.0),uTint,0.12);
-          float ndl=max(dot(N,L),0.0), limb=pow(max(1.0-max(dot(N,V),0.0),0.0),3.8);
-          gl_FragColor=vec4(clamp(albedo*(0.015+pow(ndl,0.88)*1.18)+vec3(0.84,0.78,0.66)*limb*ndl*0.22,0.0,1.8),1.0); }`,
+        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW; uniform sampler2D uMap; uniform float uHasMap; uniform vec3 uSunDir; uniform vec3 uTint; void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)), L=normalize(uSunDir); vec3 satTex=pow(max(texture2D(uMap,vUv).rgb,vec3(0.0)),vec3(2.2)); vec3 albedo=mix(vec3(0.58,0.51,0.41),satTex,uHasMap)*mix(vec3(1.0),uTint,0.12); float ndl=max(dot(N,L),0.0), limb=pow(max(1.0-max(dot(N,V),0.0),0.0),3.8); gl_FragColor=vec4(clamp(albedo*(0.015+pow(ndl,0.88)*1.18)+vec3(0.84,0.78,0.66)*limb*ndl*0.22,0.0,1.8),1.0); }`,
       }));
       saturnGroup.add(saturnSphere);
-      const ringGeo = new THREE.RingGeometry(satInner, satOuter, 128, 2);
-      const rPos = ringGeo.attributes.position, rUv = ringGeo.attributes.uv;
-      for (let i = 0; i < rPos.count; i++) {
-        const rad = Math.sqrt(rPos.getX(i) ** 2 + rPos.getY(i) ** 2);
-        rUv.setXY(i, Math.max(0, Math.min(1, (rad - satInner) / (satOuter - satInner))), 0.5);
-      }
+      const ringGeo = new THREE.RingGeometry(satInner, satOuter, 128, 2), rPos = ringGeo.attributes.position, rUv = ringGeo.attributes.uv;
+      for (let i = 0; i < rPos.count; i++) { const rad = Math.sqrt(rPos.getX(i) ** 2 + rPos.getY(i) ** 2); rUv.setXY(i, Math.max(0, Math.min(1, (rad - satInner) / (satOuter - satInner))), 0.5); }
       ringGeo.rotateX(-Math.PI / 2);
       const ringUniforms = { uColorMap: { value: solidTex(210, 198, 178) }, uAlphaMap: { value: solidTex(255, 255, 255) }, uHasMap: { value: 0.0 }, uInvertAlpha: { value: 0.0 }, uSunDir: { value: sunDir.clone() }, uPlanetCenter: { value: new THREE.Vector3() }, uPlanetRadius: { value: satRadius * 0.99 } };
       saturnGroup.add(new THREE.Mesh(ringGeo, new THREE.ShaderMaterial({
         side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: ringUniforms,
         vertexShader: `varying vec2 vUv; varying vec3 vPosW; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.0); vPosW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
-        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vPosW;
-          uniform sampler2D uColorMap; uniform sampler2D uAlphaMap; uniform float uHasMap; uniform float uInvertAlpha;
-          uniform vec3 uSunDir; uniform vec3 uPlanetCenter; uniform float uPlanetRadius;
-          void main(){ float u=vUv.x;
-          vec3 texCol=pow(max(texture2D(uColorMap,vec2(u,0.5)).rgb,vec3(0.0)),vec3(2.2));
-          float rawA=texture2D(uAlphaMap,vec2(u,0.5)).r;
-          float alpha=mix(0.75, mix(rawA,1.0-rawA,uInvertAlpha)*0.92, uHasMap);
-          vec3 col=mix(vec3(0.75,0.7,0.6),texCol,uHasMap);
-          vec3 oc=vPosW-uPlanetCenter, L=normalize(uSunDir); float tProj=dot(oc,L), shadow=1.0;
-          if(tProj<0.0) shadow=smoothstep(uPlanetRadius*0.96,uPlanetRadius*1.04,length(oc-L*tProj));
-          col*=(0.04+0.98*shadow); if(alpha<0.02) discard; gl_FragColor=vec4(clamp(col,0.0,1.5),alpha); }`,
+        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vPosW; uniform sampler2D uColorMap; uniform sampler2D uAlphaMap; uniform float uHasMap; uniform float uInvertAlpha; uniform vec3 uSunDir; uniform vec3 uPlanetCenter; uniform float uPlanetRadius; void main(){ float u=vUv.x; vec3 texCol=pow(max(texture2D(uColorMap,vec2(u,0.5)).rgb,vec3(0.0)),vec3(2.2)); float rawA=texture2D(uAlphaMap,vec2(u,0.5)).r; float alpha=mix(0.75, mix(rawA,1.0-rawA,uInvertAlpha)*0.92, uHasMap); vec3 col=mix(vec3(0.75,0.7,0.6),texCol,uHasMap); vec3 oc=vPosW-uPlanetCenter, L=normalize(uSunDir); float tProj=dot(oc,L), shadow=1.0; if(tProj<0.0) shadow=smoothstep(uPlanetRadius*0.96,uPlanetRadius*1.04,length(oc-L*tProj)); col*=(0.04+0.98*shadow); if(alpha<0.02) discard; gl_FragColor=vec4(clamp(col,0.0,1.5),alpha); }`,
       })));
       scene.add(saturnGroup);
 
-      // PLANET C: Real Apollo Cratered Moon
       const moonUniforms = { uMap: { value: solidTex(130, 134, 140) }, uHasMap: { value: 0.0 }, uSunDir: { value: sunDir.clone() } };
       const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 48, 48), new THREE.ShaderMaterial({
         uniforms: moonUniforms,
         vertexShader: `varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.0); vPosW=wp.xyz; vNormalW=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
-        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
-          uniform sampler2D uMap; uniform float uHasMap; uniform vec3 uSunDir;
-          void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)), L=normalize(uSunDir);
-          vec3 albedo=mix(vec3(0.5),pow(max(texture2D(uMap,vUv).rgb,vec3(0.0)),vec3(2.2)),uHasMap);
-          float mu0=max(dot(N,L),0.0), mu=max(dot(N,V),0.0);
-          gl_FragColor=vec4(clamp(albedo*(0.004+(mu0/max(mu0+mu,0.14))*1.45),0.0,1.4),1.0); }`,
+        fragmentShader: `precision mediump float; varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW; uniform sampler2D uMap; uniform float uHasMap; uniform vec3 uSunDir; void main(){ vec3 N=normalize(vNormalW+vec3(1e-5)), V=normalize(cameraPosition-vPosW+vec3(1e-5)), L=normalize(uSunDir); vec3 albedo=mix(vec3(0.5),pow(max(texture2D(uMap,vUv).rgb,vec3(0.0)),vec3(2.2)),uHasMap); float mu0=max(dot(N,L),0.0), mu=max(dot(N,V),0.0); gl_FragColor=vec4(clamp(albedo*(0.004+(mu0/max(mu0+mu,0.14))*1.45),0.0,1.4),1.0); }`,
       }));
-      moonMesh.position.set(-3.4, 2.7, -7.8);
-      scene.add(moonMesh);
+      moonMesh.position.set(-3.4, 2.7, -7.8); scene.add(moonMesh);
 
       (async () => {
         const [earthDay, earthNorm, earthSpec, earthCloudsTex, earthNight, satMap, satRingCol, satRingAlpha, moonMap] = await Promise.all([
@@ -1617,109 +1001,51 @@
         if (earthCloudsTex) { cloudMat.map = earthCloudsTex; cloudMat.opacity = 0.56; cloudMat.needsUpdate = true; }
         if (satMap) { satUniforms.uMap.value = satMap; satUniforms.uHasMap.value = 1.0; }
         if (satRingCol && satRingAlpha) {
-          try {
-            const probe = document.createElement("canvas"); probe.width = 64; probe.height = 4;
-            const pCtx = probe.getContext("2d"); pCtx.drawImage(satRingAlpha.image, 0, 0, 64, 4);
-            ringUniforms.uInvertAlpha.value = pCtx.getImageData(63, 2, 1, 1).data[0] > pCtx.getImageData(24, 2, 1, 1).data[0] ? 1.0 : 0.0;
-          } catch { ringUniforms.uInvertAlpha.value = 0.0; }
+          try { const probe = document.createElement("canvas"); probe.width = 64; probe.height = 4; const pCtx = probe.getContext("2d"); pCtx.drawImage(satRingAlpha.image, 0, 0, 64, 4); ringUniforms.uInvertAlpha.value = pCtx.getImageData(63, 2, 1, 1).data[0] > pCtx.getImageData(24, 2, 1, 1).data[0] ? 1.0 : 0.0; } catch { ringUniforms.uInvertAlpha.value = 0.0; }
           ringUniforms.uColorMap.value = satRingCol; ringUniforms.uAlphaMap.value = satRingAlpha; ringUniforms.uHasMap.value = 1.0;
         }
         if (moonMap) { moonUniforms.uMap.value = moonMap; moonUniforms.uHasMap.value = 1.0; }
       })();
-
-      // 100% REALISTIC GLACIAL ICE MATERIALS
+      // REALISTIC GLACIAL ICE MATERIALS
       const iceMat = new THREE.MeshPhysicalMaterial({
-        color: curTheme.primary,
-        attenuationColor: new THREE.Color(curTheme.core),
-        attenuationDistance: 1.55,
-        emissive: new THREE.Color(curTheme.emissive),
-        emissiveIntensity: 0.16,
-        metalness: 0.04,
-        roughness: 0.055,
-        roughnessMap: iceRoughTex,
-        normalMap: iceNormTex,
-        normalScale: new THREE.Vector2(0.85, 0.85),
-        transmission: 0.86,
-        ior: 1.309,
-        thickness: 2.3,
-        specularIntensity: 1.0,
-        specularColor: new THREE.Color(0xffffff),
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.025,
-        iridescence: 0.35,
-        iridescenceIOR: 1.31,
-        envMapIntensity: 4.2,
-        side: THREE.DoubleSide,
+        color: curTheme.primary, attenuationColor: new THREE.Color(curTheme.core), attenuationDistance: 1.55,
+        emissive: new THREE.Color(curTheme.emissive), emissiveIntensity: 0.16,
+        metalness: 0.04, roughness: 0.055, roughnessMap: iceRoughTex, normalMap: iceNormTex, normalScale: new THREE.Vector2(0.85, 0.85),
+        transmission: 0.86, ior: 1.309, thickness: 2.3, specularIntensity: 1.0, specularColor: new THREE.Color(0xffffff),
+        clearcoat: 1.0, clearcoatRoughness: 0.025, iridescence: 0.35, iridescenceIOR: 1.31, envMapIntensity: 4.2, side: THREE.DoubleSide,
       });
-
       const frostCoreMat = new THREE.MeshPhysicalMaterial({
-        color: 0xf4fbff,
-        attenuationColor: new THREE.Color(curTheme.core),
-        attenuationDistance: 1.2,
-        emissive: new THREE.Color(curTheme.core),
-        emissiveIntensity: 0.22,
-        metalness: 0.08,
-        roughness: 0.14,
-        roughnessMap: iceRoughTex,
-        normalMap: iceNormTex,
-        normalScale: new THREE.Vector2(0.6, 0.6),
-        transmission: 0.56,
-        ior: 1.36,
-        thickness: 1.4,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.03,
-        specularIntensity: 1.0,
-        envMapIntensity: 4.0,
+        color: 0xf4fbff, attenuationColor: new THREE.Color(curTheme.core), attenuationDistance: 1.2,
+        emissive: new THREE.Color(curTheme.core), emissiveIntensity: 0.22,
+        metalness: 0.08, roughness: 0.14, roughnessMap: iceRoughTex, normalMap: iceNormTex, normalScale: new THREE.Vector2(0.6, 0.6),
+        transmission: 0.56, ior: 1.36, thickness: 1.4, clearcoat: 1.0, clearcoatRoughness: 0.03, specularIntensity: 1.0, envMapIntensity: 4.0,
       });
-
       const fallingCrystalMat = new THREE.MeshPhysicalMaterial({
-        color: curTheme.primary,
-        attenuationColor: new THREE.Color(curTheme.core),
-        attenuationDistance: 1.65,
-        emissive: new THREE.Color(curTheme.emissive),
-        emissiveIntensity: 0.14,
-        metalness: 0.03,
-        roughness: 0.05,
-        roughnessMap: iceRoughTex,
-        normalMap: iceNormTex,
-        normalScale: new THREE.Vector2(0.8, 0.8),
-        transmission: 0.84,
-        ior: 1.309,
-        thickness: 1.9,
-        specularIntensity: 1.0,
-        specularColor: new THREE.Color(0xffffff),
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.02,
-        iridescence: 0.3,
-        envMapIntensity: 4.0,
-        side: THREE.DoubleSide,
+        color: curTheme.primary, attenuationColor: new THREE.Color(curTheme.core), attenuationDistance: 1.65,
+        emissive: new THREE.Color(curTheme.emissive), emissiveIntensity: 0.14,
+        metalness: 0.03, roughness: 0.05, roughnessMap: iceRoughTex, normalMap: iceNormTex, normalScale: new THREE.Vector2(0.8, 0.8),
+        transmission: 0.84, ior: 1.309, thickness: 1.9, specularIntensity: 1.0, specularColor: new THREE.Color(0xffffff),
+        clearcoat: 1.0, clearcoatRoughness: 0.02, iridescence: 0.3, envMapIntensity: 4.0, side: THREE.DoubleSide,
       });
 
       const makeBlade = (pts, depth = 0.095, bevel = 0.044) => {
         const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
-        sh.closePath();
+        for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
         const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: bevel, bevelThickness: bevel * 1.35 });
         g.center(); return g;
       };
 
-      const flakeRoot = new THREE.Group();
-      const pieces = [];
+      const flakeRoot = new THREE.Group(), pieces = [];
       const registerPiece = (mesh, homePos, homeRot, explodeDist = 2.6, swirl = 0) => {
         mesh.position.copy(homePos); mesh.rotation.copy(homeRot); flakeRoot.add(mesh);
         const out = homePos.clone(); if (out.lengthSq() < 0.001) out.set(Math.random() - 0.5, Math.random() - 0.5, 0.8);
         out.normalize();
         const c = Math.cos(swirl), s = Math.sin(swirl);
         const explodePos = homePos.clone().add(new THREE.Vector3(out.x * c - out.y * s, out.x * s + out.y * c, (Math.random() - 0.5) * 2.0).normalize().multiplyScalar(explodeDist * (0.78 + Math.random() * 0.58)));
-        pieces.push({
-          mesh, homePos: homePos.clone(), homeRot: homeRot.clone(), explodePos,
-          spinAxis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
-          spinSpeed: 2.3 + Math.random() * 4.2, lag: Math.random() * 0.2, bobPhase: Math.random() * Math.PI * 2,
-        });
+        pieces.push({ mesh, homePos: homePos.clone(), homeRot: homeRot.clone(), explodePos, spinAxis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), spinSpeed: 2.3 + Math.random() * 4.2, lag: Math.random() * 0.2, bobPhase: Math.random() * Math.PI * 2 });
       };
 
-      const hexPts = [];
-      for (let i = 0; i < 6; i++) hexPts.push([Math.cos((i * Math.PI) / 3) * 0.56, Math.sin((i * Math.PI) / 3) * 0.56]);
+      const hexPts = []; for (let i = 0; i < 6; i++) hexPts.push([Math.cos((i * Math.PI) / 3) * 0.56, Math.sin((i * Math.PI) / 3) * 0.56]);
       registerPiece(new THREE.Mesh(makeBlade(hexPts, 0.18, 0.07), iceMat), new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0), 0.78);
       const coreGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), frostCoreMat); coreGem.scale.set(1, 1, 0.72);
       registerPiece(coreGem, new THREE.Vector3(0, 0, 0.26), new THREE.Euler(0, 0, 0), 1.55);
@@ -1727,9 +1053,7 @@
       const mainGeo = makeBlade([[0, -0.98], [0.14, -0.4], [0.09, 0.74], [0, 1.32], [-0.09, 0.74], [-0.14, -0.4]], 0.095, 0.045);
       const upGeo   = makeBlade([[0, -0.34], [0.11, -0.06], [0.012, 0.52], [-0.08, 0.34], [-0.045, -0.09]], 0.062, 0.03);
       const loGeo   = makeBlade([[0, -0.38], [0.13, -0.07], [0.012, 0.58], [-0.09, 0.38], [-0.055, -0.1]], 0.068, 0.034);
-      const tipGeo  = new THREE.OctahedronGeometry(0.13, 0);
-      const railGeo = new THREE.CylinderGeometry(0.018, 0.024, 0.64, 6);
-      const spineGeo = new THREE.CylinderGeometry(0.02, 0.038, 1.98, 6);
+      const tipGeo  = new THREE.OctahedronGeometry(0.13, 0), railGeo = new THREE.CylinderGeometry(0.018, 0.024, 0.64, 6), spineGeo = new THREE.CylinderGeometry(0.02, 0.038, 1.98, 6);
 
       for (let i = 0; i < 6; i++) {
         const ang = (i * Math.PI) / 3, ca = Math.cos(ang), sa = Math.sin(ang);
@@ -1750,70 +1074,38 @@
         const m = new THREE.Mesh(looseGeo, i % 3 === 0 ? frostCoreMat : iceMat); m.scale.set(0.5, 1.95, 0.42);
         registerPiece(m, new THREE.Vector3(Math.cos(a) * rad, Math.sin(a) * rad, (Math.random() - 0.5) * 0.6), new THREE.Euler(0, 0, a + Math.PI / 2), 2.2, 0.55);
       }
-      flakeRoot.position.set(0, 0.2, 0.4);
-      scene.add(flakeRoot);
+      flakeRoot.position.set(0, 0.2, 0.4); scene.add(flakeRoot);
 
-      const fallingCrystals = [];
-      const hexSpearGeo = new THREE.CylinderGeometry(0.02, 0.32, 2.4, 6);
+      const fallingCrystals = [], hexSpearGeo = new THREE.CylinderGeometry(0.02, 0.32, 2.4, 6);
       const shardLongGeo = makeBlade([[0, -1.15], [0.26, -0.18], [0.18, 0.82], [0, 1.45], [-0.18, 0.82], [-0.26, -0.18]], 0.16, 0.055);
       for (let i = 0; i < 24; i++) {
-        const isLong = i % 2 === 0;
-        const m = new THREE.Mesh(isLong ? shardLongGeo : hexSpearGeo, fallingCrystalMat);
-        const baseScale = 0.72 + Math.random() * 1.45;
-        const sx = baseScale * (isLong ? 0.76 : 0.68);
-        const sy = baseScale * (isLong ? 1.24 : 1.38);
-        const sz = baseScale * 0.68;
+        const isLong = i % 2 === 0, m = new THREE.Mesh(isLong ? shardLongGeo : hexSpearGeo, fallingCrystalMat);
+        const baseScale = 0.72 + Math.random() * 1.45, sx = baseScale * (isLong ? 0.76 : 0.68), sy = baseScale * (isLong ? 1.24 : 1.38), sz = baseScale * 0.68;
         m.scale.set(sx, sy, sz);
-        const side = Math.random() < 0.5 ? -1 : 1;
-        const x = side * (2.9 + Math.random() * 9.5);
+        const side = Math.random() < 0.5 ? -1 : 1, x = side * (2.9 + Math.random() * 9.5);
         m.position.set(x, (Math.random() - 0.5) * 22, -1.2 - Math.random() * 13);
         m.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-        m.userData = {
-          fallSpeed: 0.44 + Math.random() * 0.82,
-          rx: (Math.random() - 0.5) * 0.85, ry: (Math.random() - 0.5) * 1.05, rz: (Math.random() - 0.5) * 0.68,
-          baseX: x, phase: Math.random() * Math.PI * 2,
-          sx, sy, sz,
-        };
+        m.userData = { fallSpeed: 0.44 + Math.random() * 0.82, rx: (Math.random() - 0.5) * 0.85, ry: (Math.random() - 0.5) * 1.05, rz: (Math.random() - 0.5) * 0.68, baseX: x, phase: Math.random() * Math.PI * 2, sx, sy, sz };
         scene.add(m); fallingCrystals.push(m);
       }
 
-      const raycaster = new THREE.Raycaster();
-      const pointerNDC = new THREE.Vector2();
+      const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
       const clickableTargets = () => [flakeRoot, ...fallingCrystals];
-      const isUIBlocked = (target) => {
-        if (!target || !(target instanceof Element)) return true;
-        return Boolean(target.closest(
-          "button, a, input, textarea, select, .topbar, .composer-dock, .orbit-chip, .turn-block, .frost-vault-panel, .semi-frost-hub, .settings-sanctuary, .crystal-archive-stage, .model-menu"
-        ));
-      };
+      const isUIBlocked = (target) => !target || !(target instanceof Element) || Boolean(target.closest("button, a, input, textarea, select, .topbar, .composer-dock, .orbit-chip, .turn-block, .semi-frost-hub, .settings-sanctuary, .crystal-archive-stage, .model-menu"));
 
       const mouse = { x: 0, y: 0 };
       window.addEventListener("pointermove", (e) => {
         const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-        mouse.x = (e.clientX / w - 0.5) * 2;
-        mouse.y = -(e.clientY / h - 0.5) * 2;
-
-        if (isUIBlocked(e.target) || !crystalArchiveStage?.classList.contains("hidden") || !settingsSanctuary?.classList.contains("hidden")) {
-          document.body.style.cursor = "";
-          return;
-        }
-        pointerNDC.set(mouse.x, mouse.y);
-        raycaster.setFromCamera(pointerNDC, camera);
-        const hits = raycaster.intersectObjects(clickableTargets(), true);
-        document.body.style.cursor = hits.length > 0 ? "pointer" : "";
+        mouse.x = (e.clientX / w - 0.5) * 2; mouse.y = -(e.clientY / h - 0.5) * 2;
+        if (isUIBlocked(e.target) || !crystalArchiveStage?.classList.contains("hidden") || !settingsSanctuary?.classList.contains("hidden")) { document.body.style.cursor = ""; return; }
+        pointerNDC.set(mouse.x, mouse.y); raycaster.setFromCamera(pointerNDC, camera);
+        document.body.style.cursor = raycaster.intersectObjects(clickableTargets(), true).length > 0 ? "pointer" : "";
       });
-
       window.addEventListener("click", (e) => {
-        if (isUIBlocked(e.target)) return;
-        if (!crystalArchiveStage?.classList.contains("hidden") || !settingsSanctuary?.classList.contains("hidden") || !semiFrostHub?.classList.contains("hidden")) return;
+        if (isUIBlocked(e.target) || !crystalArchiveStage?.classList.contains("hidden") || !settingsSanctuary?.classList.contains("hidden") || !semiFrostHub?.classList.contains("hidden")) return;
         const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-        pointerNDC.set((e.clientX / w - 0.5) * 2, -(e.clientY / h - 0.5) * 2);
-        raycaster.setFromCamera(pointerNDC, camera);
-        const hits = raycaster.intersectObjects(clickableTargets(), true);
-        if (hits.length > 0) {
-          cosmosAPI.triggerBurst();
-          openCrystalArchive();
-        }
+        pointerNDC.set((e.clientX / w - 0.5) * 2, -(e.clientY / h - 0.5) * 2); raycaster.setFromCamera(pointerNDC, camera);
+        if (raycaster.intersectObjects(clickableTargets(), true).length > 0) { cosmosAPI.triggerBurst(); openCrystalArchive("chats", false); }
       });
 
       window.addEventListener("resize", () => {
@@ -1822,60 +1114,35 @@
         renderer.setSize(w, h); composer.setSize(w, h); bloomPass.setSize(Math.max(1, w / 2), Math.max(1, h / 2));
       });
 
-      let paused = false;
-      document.addEventListener("visibilitychange", () => { paused = document.hidden; });
-
+      let paused = false; document.addEventListener("visibilitychange", () => { paused = document.hidden; });
       const smoothstep = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
-      const tmpQuat = new THREE.Quaternion(), homeQuat = new THREE.Quaternion();
-      const satWorldCenter = new THREE.Vector3();
-      const clock = new THREE.Clock();
+      const tmpQuat = new THREE.Quaternion(), homeQuat = new THREE.Quaternion(), satWorldCenter = new THREE.Vector3(), clock = new THREE.Clock();
 
       cosmosAPI = {
-        setThinking(v) { isThinking = !!v; },
-        setHeroVisible(v) { heroActive = !!v; },
+        setThinking(v) { isThinking = !!v; }, setHeroVisible(v) { heroActive = !!v; },
         setPotential(pct) { potential = Math.max(0, Math.min(1, Number(pct) / 100)); },
         setChatGrowth(mult) { chatGrowth = Math.max(1, Math.min(1.8, Number(mult) || 1)); },
         triggerBurst() { burstTime = clock.elapsedTime; },
         setTheme(key) {
           curTheme = (THEMES[key] || THEMES.blue).webgl;
-          rimLight.color.setHex(curTheme.core);
-          coreGlowLight.color.setHex(curTheme.rim);
-          iceMat.color.setHex(curTheme.primary);
-          iceMat.attenuationColor.setHex(curTheme.core);
-          iceMat.emissive.setHex(curTheme.emissive);
-          frostCoreMat.attenuationColor.setHex(curTheme.core);
-          frostCoreMat.emissive.setHex(curTheme.core);
-          fallingCrystalMat.color.setHex(curTheme.primary);
-          fallingCrystalMat.attenuationColor.setHex(curTheme.core);
-          fallingCrystalMat.emissive.setHex(curTheme.emissive);
-          earthUniforms.uAtmoColor.value.setHex(curTheme.atmo);
-          earthAtmoUniforms.uAtmoColor.value.setHex(curTheme.atmo);
-          satUniforms.uTint.value.setHex(curTheme.rim);
+          rimLight.color.setHex(curTheme.core); coreGlowLight.color.setHex(curTheme.rim);
+          iceMat.color.setHex(curTheme.primary); iceMat.attenuationColor.setHex(curTheme.core); iceMat.emissive.setHex(curTheme.emissive);
+          frostCoreMat.attenuationColor.setHex(curTheme.core); frostCoreMat.emissive.setHex(curTheme.core);
+          fallingCrystalMat.color.setHex(curTheme.primary); fallingCrystalMat.attenuationColor.setHex(curTheme.core); fallingCrystalMat.emissive.setHex(curTheme.emissive);
+          earthUniforms.uAtmoColor.value.setHex(curTheme.atmo); earthAtmoUniforms.uAtmoColor.value.setHex(curTheme.atmo); satUniforms.uTint.value.setHex(curTheme.rim);
         },
       };
 
       let smoothGrowth = chatGrowth;
       const animate = () => {
-        requestAnimationFrame(animate);
-        if (paused || contextLost) return;
-        const dt = Math.min(clock.getDelta(), 0.05);
-        const t = clock.elapsedTime;
+        requestAnimationFrame(animate); if (paused || contextLost) return;
+        const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
         const pace = (isThinking ? 2.0 : 1.0) * (0.72 + potential * 0.55);
         smoothGrowth += (chatGrowth - smoothGrowth) * 0.05;
 
-        const bt = t - burstTime;
-        let baseBreak = 0;
-        if (bt >= 0 && bt < 2.2) {
-          if (bt < 0.72) baseBreak = smoothstep(bt / 0.72);
-          else if (bt < 1.32) baseBreak = 1;
-          else baseBreak = 1 - smoothstep((bt - 1.32) / 0.88);
-        } else {
-          const cycleLen = 9.8, cyc = ((t * (0.9 + potential * 0.22)) % cycleLen) / cycleLen;
-          if (cyc < 0.22) baseBreak = 0;
-          else if (cyc < 0.46) baseBreak = smoothstep((cyc - 0.22) / 0.24);
-          else if (cyc < 0.68) baseBreak = 1;
-          else baseBreak = 1 - smoothstep((cyc - 0.68) / 0.32);
-        }
+        const bt = t - burstTime; let baseBreak = 0;
+        if (bt >= 0 && bt < 2.2) { baseBreak = bt < 0.72 ? smoothstep(bt / 0.72) : bt < 1.32 ? 1 : 1 - smoothstep((bt - 1.32) / 0.88); }
+        else { const cyc = ((t * (0.9 + potential * 0.22)) % 9.8) / 9.8; baseBreak = cyc < 0.22 ? 0 : cyc < 0.46 ? smoothstep((cyc - 0.22) / 0.24) : cyc < 0.68 ? 1 : 1 - smoothstep((cyc - 0.68) / 0.32); }
 
         camera.position.x += (mouse.x * 0.55 - camera.position.x) * 0.04;
         camera.position.y += (0.1 + mouse.y * 0.35 - camera.position.y) * 0.04;
@@ -1887,131 +1154,122 @@
         const targetScale = baseScale * smoothGrowth;
         flakeRoot.position.y += (targetY - flakeRoot.position.y) * 0.07;
         flakeRoot.scale.setScalar(flakeRoot.scale.x + (targetScale - flakeRoot.scale.x) * 0.07);
-        flakeRoot.rotation.y += dt * 0.42 * pace;
-        flakeRoot.rotation.x = 0.2 + Math.sin(t * 0.44) * 0.34 + mouse.y * 0.14;
-        flakeRoot.rotation.z += dt * 0.13 * pace;
+        flakeRoot.rotation.y += dt * 0.42 * pace; flakeRoot.rotation.x = 0.2 + Math.sin(t * 0.44) * 0.34 + mouse.y * 0.14; flakeRoot.rotation.z += dt * 0.13 * pace;
 
         for (let i = 0; i < pieces.length; i++) {
-          const p = pieces[i];
-          const localK = smoothstep(Math.max(0, Math.min(1, baseBreak * 1.18 - p.lag * 0.85)));
-          p.mesh.position.lerpVectors(p.homePos, p.explodePos, localK);
-          p.mesh.position.y += Math.sin(t * 1.8 + p.bobPhase) * 0.12 * localK;
-          homeQuat.setFromEuler(p.homeRot);
-          tmpQuat.setFromAxisAngle(p.spinAxis, localK * p.spinSpeed * (1.2 + Math.sin(t * 0.9 + p.bobPhase) * 0.25));
+          const p = pieces[i], localK = smoothstep(Math.max(0, Math.min(1, baseBreak * 1.18 - p.lag * 0.85)));
+          p.mesh.position.lerpVectors(p.homePos, p.explodePos, localK); p.mesh.position.y += Math.sin(t * 1.8 + p.bobPhase) * 0.12 * localK;
+          homeQuat.setFromEuler(p.homeRot); tmpQuat.setFromAxisAngle(p.spinAxis, localK * p.spinSpeed * (1.2 + Math.sin(t * 0.9 + p.bobPhase) * 0.25));
           p.mesh.quaternion.copy(homeQuat).premultiply(tmpQuat);
         }
-
         iceMat.emissiveIntensity = 0.14 + baseBreak * 0.18 + (isThinking ? 0.24 : 0) + potential * 0.1;
 
         for (let i = 0; i < fallingCrystals.length; i++) {
           const fc = fallingCrystals[i], d = fc.userData;
           fc.scale.set(d.sx * smoothGrowth, d.sy * smoothGrowth, d.sz * smoothGrowth);
-          fc.position.y -= dt * d.fallSpeed * (isThinking ? 1.5 : 1.0);
-          fc.position.x = d.baseX + Math.sin(t * 0.52 + d.phase) * 0.78;
+          fc.position.y -= dt * d.fallSpeed * (isThinking ? 1.5 : 1.0); fc.position.x = d.baseX + Math.sin(t * 0.52 + d.phase) * 0.78;
           fc.rotation.x += dt * d.rx; fc.rotation.y += dt * d.ry; fc.rotation.z += dt * d.rz;
           if (fc.position.y < -12) { fc.position.y = 12; d.baseX = (Math.random() < 0.5 ? -1 : 1) * (2.9 + Math.random() * 9.5); }
         }
-
-        earthSphere.rotation.y += dt * 0.026;
-        earthClouds.rotation.y += dt * 0.036;
-        saturnSphere.rotation.y += dt * 0.032;
-        saturnGroup.getWorldPosition(satWorldCenter);
-        ringUniforms.uPlanetCenter.value.copy(satWorldCenter);
-        moonMesh.rotation.y += dt * 0.015;
-        starField.rotation.y += dt * 0.003;
-
+        earthSphere.rotation.y += dt * 0.026; earthClouds.rotation.y += dt * 0.036; saturnSphere.rotation.y += dt * 0.032;
+        saturnGroup.getWorldPosition(satWorldCenter); ringUniforms.uPlanetCenter.value.copy(satWorldCenter);
+        moonMesh.rotation.y += dt * 0.015; starField.rotation.y += dt * 0.003;
         composer.render();
       };
       animate();
     }
-
-    // =========================================================
-    // EXPORT HELPERS (Word .doc, Slides .pptx, Print PDF)
-    // =========================================================
+    // EXPORT HELPERS
     function exportWordDoc(promptText, replyText) {
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vassaga Report</title></head>
-      <body style="font-family:Calibri,Arial,sans-serif;line-height:1.6;padding:24px;">
-        <h1 style="color:#0284c7;">Vassaga — Sovereign Cryo Report</h1>
-        <p style="color:#64748b;font-size:12px;">Generated ${watNow()}</p><hr/>
-        <h3>Prompt</h3><p>${escapeHTML(promptText)}</p>
-        <h3>Response</h3><div>${formatEditorialHTML(replyText)}</div></body></html>`;
-      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `Vassaga_${Date.now()}.doc`; a.click();
-      URL.revokeObjectURL(url);
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vassaga Report</title></head><body style="font-family:Calibri,Arial,sans-serif;line-height:1.6;padding:24px;"><h1 style="color:#0284c7;">Vassaga — Sovereign Cryo Report</h1><p style="color:#64748b;font-size:12px;">Generated ${watNow()}</p><hr/><h3>Prompt</h3><p>${escapeHTML(promptText)}</p><h3>Response</h3><div>${formatEditorialHTML(replyText)}</div></body></html>`;
+      const blob = new Blob(["\ufeff", html], { type: "application/msword" }), url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `Vassaga_${Date.now()}.doc`; a.click(); URL.revokeObjectURL(url);
     }
     async function exportSlidesPptx(promptText, replyText) {
       try {
-        if (!window.PptxGenJS) {
-          await new Promise((resolve, reject) => {
-            const sc = document.createElement("script");
-            sc.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
-            sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc);
-          });
-        }
-        const pptx = new window.PptxGenJS();
-        const s1 = pptx.addSlide(); s1.background = { color: "050A14" };
+        if (!window.PptxGenJS) { await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+        const pptx = new window.PptxGenJS(), s1 = pptx.addSlide(); s1.background = { color: "050A14" };
         s1.addText("VASSAGA", { x: 0.6, y: 1.5, w: 8.8, h: 0.9, fontSize: 40, bold: true, color: "7DD3FC" });
         s1.addText(promptText.slice(0, 120), { x: 0.6, y: 2.5, w: 8.8, h: 1.2, fontSize: 18, color: "FFFFFF" });
         const chunks = replyText.split(/\n{2,}/).filter(Boolean);
-        for (let i = 0; i < Math.max(1, chunks.length); i += 2) {
-          const s = pptx.addSlide(); s.background = { color: "070E1A" };
-          s.addText(`Vassaga Insight ${Math.floor(i / 2) + 1}`, { x: 0.5, y: 0.35, w: 9, h: 0.5, fontSize: 20, bold: true, color: "7DD3FC" });
-          s.addText(chunks.slice(i, i + 2).join("\n\n").slice(0, 900), { x: 0.5, y: 1.05, w: 9, h: 4.2, fontSize: 14, color: "F1F5F9", valign: "top" });
-        }
+        for (let i = 0; i < Math.max(1, chunks.length); i += 2) { const s = pptx.addSlide(); s.background = { color: "070E1A" }; s.addText(`Vassaga Insight ${Math.floor(i / 2) + 1}`, { x: 0.5, y: 0.35, w: 9, h: 0.5, fontSize: 20, bold: true, color: "7DD3FC" }); s.addText(chunks.slice(i, i + 2).join("\n\n").slice(0, 900), { x: 0.5, y: 1.05, w: 9, h: 4.2, fontSize: 14, color: "F1F5F9", valign: "top" }); }
         await pptx.writeFile({ fileName: `Vassaga_${Date.now()}.pptx` });
       } catch { exportWordDoc(promptText, replyText); }
     }
     function exportPDF(promptText, replyText) {
-      const w = window.open("", "_blank", "width=860,height=680");
-      if (!w) { window.print(); return; }
-      w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vassaga PDF</title>
-        <style>body{font-family:system-ui,sans-serif;max-width:740px;margin:40px auto;line-height:1.65;color:#0f172a}h1{color:#0284c7}.q{background:#f1f5f9;padding:12px 16px;border-radius:10px;border-left:4px solid #0284c7;margin:18px 0}</style></head>
-        <body><h1>Vassaga</h1><div>${watNow()}</div><div class="q"><strong>Prompt:</strong><br/>${escapeHTML(promptText)}</div><div>${formatEditorialHTML(replyText)}</div></body></html>`);
+      const w = window.open("", "_blank", "width=860,height=680"); if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vassaga PDF</title><style>body{font-family:system-ui,sans-serif;max-width:740px;margin:40px auto;line-height:1.65;color:#0f172a}h1{color:#0284c7}.q{background:#f1f5f9;padding:12px 16px;border-radius:10px;border-left:4px solid #0284c7;margin:18px 0}</style></head><body><h1>Vassaga</h1><div>${watNow()}</div><div class="q"><strong>Prompt:</strong><br/>${escapeHTML(promptText)}</div><div>${formatEditorialHTML(replyText)}</div></body></html>`);
       w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
     }
 
-    // =========================================================
-    // UI HELPERS, SETTINGS, CRYSTAL ARCHIVE & VAULTS
-    // =========================================================
-    const potentialToDepth = (p) => (p <= 25 ? "Quick" : p <= 65 ? "Balanced" : p <= 85 ? "Deep" : "Celestial");
-    const depthToPotential = (d) => (d === "Quick" ? 22 : d === "Deep" ? 78 : d === "Celestial" ? 100 : 65);
-    const potentialTierLabel = (p) => p === 0 ? "Dormant — Raw instant impulse" : p <= 25 ? "Quick — Crisp reflex replies" : p <= 65 ? "Balanced — Measured Threads reasoning" : p <= 85 ? "Deep — Multi-step reflection" : "Celestial — Maximum reasoning & web synthesis";
-
-    function syncGrowthAndCounts() {
-      updatePinnacleCounts();
-      cosmosAPI.setChatGrowth(getChatGrowthMult());
+    // WAT (Africa/Lagos) TIME & GREETING HELPERS
+    function getLagosHour() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", hour12: false }).formatToParts(new Date());
+        const h = Number(parts.find((p) => p.type === "hour")?.value);
+        if (Number.isFinite(h)) return h % 24;
+      } catch {}
+      return new Date(Date.now() + 3600 * 1000).getUTCHours();
     }
+    function getWatBucket() {
+      const h = getLagosHour();
+      if (h >= 5 && h <= 11) return "morning";
+      if (h >= 12 && h <= 16) return "afternoon";
+      if (h >= 17 && h <= 20) return "evening";
+      return "night";
+    }
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function getWatGreeting(lang = "en", includeStrategy = false) {
+      if (includeStrategy && lang === "en" && Math.random() < 0.32) return pickRandom(STRATEGY_OPENERS);
+      const bucket = WAT_GREETINGS[getWatBucket()];
+      return pickRandom(lang === "pcm" ? bucket.pcm : bucket.en);
+    }
+
+    const potentialToDepth = (p) => (p <= 25 ? "Quick" : "Balanced");
+    const depthToPotential = (d) => (d === "Quick" ? 22 : 65);
+    const potentialTierLabel = (p) => p === 0 ? "Dormant — Raw instant impulse." : p <= 25 ? "Quick — Crisp reflex replies." : "Balanced — Measured Threads reasoning. Deep & Celestial remain sealed.";
+
+    function syncGrowthAndCounts() { updatePinnacleCounts(); cosmosAPI.setChatGrowth(getChatGrowthMult()); }
     function applyTheme(key) {
       const t = THEMES[key] || THEMES.blue; state.theme = THEMES[key] ? key : "blue";
       const r = document.documentElement.style;
       r.setProperty("--accent", t.accent); r.setProperty("--accent-bright", t.accentBright); r.setProperty("--accent-deep", t.accentDeep);
-      r.setProperty("--accent-core", t.accentCore); r.setProperty("--accent-glow", t.glow); r.setProperty("--accent-soft", t.soft);
-      r.setProperty("--border-accent", t.borderAccent);
+      r.setProperty("--accent-core", t.accentCore); r.setProperty("--accent-glow", t.glow); r.setProperty("--accent-soft", t.soft); r.setProperty("--border-accent", t.borderAccent);
       safeSet(KEY_THEME, state.theme); updateIcePageIcon(state.theme); cosmosAPI.setTheme(state.theme);
     }
     function applyPotential(pct, syncDepthBar = true) {
-      const c = Math.max(0, Math.min(100, Math.round(Number(pct) || 0))); state.potential = c; safeSet(KEY_POT, String(c));
+      const c = Math.max(0, Math.min(65, Math.round(Number(pct) || 0))); state.potential = c; safeSet(KEY_POT, String(c));
       const el = document.getElementById("flakeCenterPct"); if (el) el.textContent = `${c}%`;
-      if (syncDepthBar) { state.depth = potentialToDepth(c); document.querySelectorAll(".depth-btn").forEach((b) => b.classList.toggle("active", b.dataset.depth === state.depth)); }
+      if (syncDepthBar) { state.depth = potentialToDepth(c); document.querySelectorAll(".depth-btn").forEach((b) => b.classList.toggle("active", !b.classList.contains("locked") && b.dataset.depth === state.depth)); }
       cosmosAPI.setPotential(c);
     }
-    function applyVoice(k) { const idx = VOICES.indexOf(k); state.styleIndex = idx >= 0 ? idx : 0; state.style = VOICES[state.styleIndex]; safeSet(KEY_STYLE, state.style); if (voiceLabel) voiceLabel.textContent = VOICE_LABELS[state.style]; }
-    function applyModel(m) { state.model = VALID_MODELS.includes(m) ? m : "Cryo-1"; safeSet(KEY_MODEL, state.model); if (activeModelLabel) activeModelLabel.textContent = state.model; document.querySelectorAll(".model-opt").forEach((o) => o.classList.toggle("active", o.dataset.model === state.model)); updateEngineStatus(); }
+    function applyVoice(k) {
+      const idx = VOICES.indexOf(k); state.styleIndex = idx >= 0 ? idx : 0; state.style = VOICES[state.styleIndex];
+      safeSet(KEY_STYLE, state.style); if (voiceLabel) voiceLabel.textContent = VOICE_LABELS[state.style];
+      updateHeroGreeting();
+    }
+    function applyModel(m) {
+      state.model = VALID_MODELS.includes(m) ? m : "Pale Star 1.1";
+      safeSet(KEY_MODEL, state.model);
+      if (activeModelLabel) activeModelLabel.textContent = state.model;
+      document.querySelectorAll(".model-opt").forEach((o) => o.classList.toggle("active", o.dataset.model === state.model));
+      updateEngineStatus();
+    }
     function updateEngineStatus() { const el = document.getElementById("engineStatusLabel"); if (el) el.textContent = state.backendUrl.trim() ? `${state.model} • Live` : `${state.model} Local`; }
     function updatePinnacleCounts() {
       const s = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
       s("countChats", state.threads.filter((t) => !t.archived).length);
       s("countMemories", state.memories.filter((m) => m.active !== false).length);
-      s("countProjects", state.projects.length); s("countFiles", state.files.length); s("countSecrets", state.secrets.length);
+      s("countProjects", state.projects.filter((p) => !p.archived).length);
+      s("countFiles", state.files.filter((f) => !f.archived).length);
+      s("countSecrets", state.secrets.filter((x) => !x.archived).length);
     }
     function watNow() { return new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 16).replace("T", " ") + " WAT"; }
     function updateHeroGreeting() {
       const el = document.getElementById("heroGreet"); if (!el) return;
-      const h = new Date(Date.now() + 3600 * 1000).getUTCHours();
-      el.textContent = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}${state.userName.trim() ? `, ${state.userName.trim()}` : ""}.`;
+      el.textContent = getWatGreeting(state.style === "PIDGIN" ? "pcm" : "en", false);
     }
     function escapeHTML(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function stripMD(str) { return String(str || "").replace(/[*`#]/g, ""); }
     function formatEditorialHTML(raw) {
       const esc = escapeHTML(raw), inl = (l) => l.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
       return esc.split(/\n{2,}/).map((block) => {
@@ -2021,40 +1279,19 @@
       }).join("");
     }
 
-    function sortedThreads(list = state.threads) {
-      return [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-    }
-    function togglePinThread(id) {
-      const th = state.threads.find((t) => t.id === id); if (!th) return;
-      th.pinned = !th.pinned;
-      saveJSON(KEY_THREADS, state.threads);
-      syncGrowthAndCounts();
-    }
-    function toggleArchiveThread(id) {
-      const th = state.threads.find((t) => t.id === id); if (!th) return;
-      th.archived = !th.archived;
-      saveJSON(KEY_THREADS, state.threads);
-      syncGrowthAndCounts();
-    }
-    function renameThread(id, newTitle) {
-      const clean = String(newTitle || "").trim(); if (!clean) return;
-      const th = state.threads.find((t) => t.id === id); if (!th) return;
-      th.title = clean.slice(0, 80);
-      saveJSON(KEY_THREADS, state.threads);
-    }
+    const sortedItems = (arr) => [...arr].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     function deleteThreadById(id) {
-      const idx = state.threads.findIndex((t) => t.id === id);
-      if (idx === -1) return;
-      state.threads.splice(idx, 1);
-      saveJSON(KEY_THREADS, state.threads);
-      if (state.activeThreadId === id) createNewThread();
-      syncGrowthAndCounts();
+      const idx = state.threads.findIndex((t) => t.id === id); if (idx === -1) return;
+      state.threads.splice(idx, 1); saveJSON(KEY_THREADS, state.threads);
+      if (state.activeThreadId === id) createNewThread(); syncGrowthAndCounts();
     }
 
     const frostOverlay = document.getElementById("frostOverlay"), semiFrostHub = document.getElementById("semiFrostHub");
-    const vaultPanel = document.getElementById("vaultPanel"), vaultTitle = document.getElementById("vaultTitle"), vaultBody = document.getElementById("vaultBody");
     const settingsSanctuary = document.getElementById("settingsSanctuary"), sanctuaryInspector = document.getElementById("sanctuaryInspector");
-    const crystalArchiveStage = document.getElementById("crystalArchiveStage"), crystalShardGrid = document.getElementById("crystalShardGrid"), crystalMetaSub = document.getElementById("crystalMetaSub");
+    const crystalArchiveStage = document.getElementById("crystalArchiveStage"), crystalTitle = document.getElementById("crystalTitle");
+    const crystalMetaSub = document.getElementById("crystalMetaSub"), crystalPrimaryBtn = document.getElementById("crystalPrimaryBtn");
+    const crystalClearBtn = document.getElementById("crystalClearBtn"), closeCrystalArchiveBtn = document.getElementById("closeCrystalArchiveBtn");
+    const crystalComposeBar = document.getElementById("crystalComposeBar"), crystalShardGrid = document.getElementById("crystalShardGrid");
     const chatScroll = document.getElementById("chatScroll"), hero = document.getElementById("hero"), messagesEl = document.getElementById("messages");
     const thinkingRow = document.getElementById("thinkingRow"), thinkingLabel = document.getElementById("thinkingLabel");
     const msgInput = document.getElementById("msgInput"), chatForm = document.getElementById("chatForm");
@@ -2062,13 +1299,7 @@
     const modelChipBtn = document.getElementById("modelChipBtn"), modelMenu = document.getElementById("modelMenu"), activeModelLabel = document.getElementById("activeModelLabel");
     const webToggleBtn = document.getElementById("webToggleBtn"), voiceCycleBtn = document.getElementById("voiceCycleBtn"), voiceLabel = document.getElementById("voiceLabel");
 
-    function setBusyUI(active) {
-      state.isStreaming = active;
-      sendBtn?.classList.toggle("stopping", active);
-      sendIcon?.classList.toggle("hidden", active);
-      stopIcon?.classList.toggle("hidden", !active);
-      cosmosAPI.setThinking(active);
-    }
+    function setBusyUI(active) { state.isStreaming = active; sendBtn?.classList.toggle("stopping", active); sendIcon?.classList.toggle("hidden", active); stopIcon?.classList.toggle("hidden", !active); cosmosAPI.setThinking(active); }
     function cancelActiveStream() {
       state.streamToken += 1;
       if (state.abortCtrl) { state.abortCtrl.abort(); state.abortCtrl = null; }
@@ -2079,126 +1310,116 @@
     }
     function setReplyMode(active) { document.body.classList.toggle("reply-mode", active); cosmosAPI.setHeroVisible(!active); }
 
-    function openCrystalArchive() {
-      closeFrostHub();
-      closeSettingsSanctuary();
-      state.crystalRenamingId = null;
+    const CRYSTAL_META = {
+      chats:    { title: "✦ Crystalline Thread Archive",  primary: "+ New Thread",  clearable: false },
+      memories: { title: "✦ Crystalline Memory Archive",  primary: "+ Add Memory",  clearable: true  },
+      projects: { title: "✦ Crystalline Projects Vault",  primary: "+ New Project", clearable: false },
+      files:    { title: "✦ Crystalline Files Vault",     primary: "+ Add File",    clearable: false },
+      secrets:  { title: "✦ Crystalline Secrets Vault",   primary: "+ Lock Secret", clearable: false },
+    };
+
+    function openCrystalArchive(mode = "chats", returnToHub = false) {
+      closeFrostHub(); closeSettingsSanctuary();
+      state.crystalMode = CRYSTAL_META[mode] ? mode : "chats";
+      state.crystalReturnToHub = !!returnToHub;
+      state.crystalRenamingId = null; state.crystalShowForm = false; state.crystalFilter = "active";
+      document.querySelectorAll(".c-filter-btn").forEach((b) => b.classList.toggle("active", b.dataset.cfilter === "active"));
+      if (closeCrystalArchiveBtn) closeCrystalArchiveBtn.textContent = state.crystalReturnToHub ? "← Back to Panel" : "✕ Close Crystal";
       crystalArchiveStage?.classList.remove("hidden");
       renderCrystalArchive();
     }
-    function closeCrystalArchive() {
-      state.crystalRenamingId = null;
+    function closeCrystalArchive(returnToHubIfTriggered = true) {
+      state.crystalRenamingId = null; state.crystalShowForm = false;
       crystalArchiveStage?.classList.add("hidden");
+      if (returnToHubIfTriggered && state.crystalReturnToHub) { state.crystalReturnToHub = false; openFrostHub(); }
     }
-    document.getElementById("closeCrystalArchiveBtn")?.addEventListener("click", closeCrystalArchive);
-    document.getElementById("crystalNewThreadBtn")?.addEventListener("click", () => { createNewThread(); closeCrystalArchive(); });
+    closeCrystalArchiveBtn?.addEventListener("click", () => closeCrystalArchive(true));
     document.querySelectorAll(".c-filter-btn").forEach((btn) => btn.addEventListener("click", () => {
       state.crystalFilter = btn.dataset.cfilter || "active";
       document.querySelectorAll(".c-filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
       renderCrystalArchive();
     }));
+    crystalPrimaryBtn?.addEventListener("click", () => {
+      if (state.crystalMode === "chats") { createNewThread(); closeCrystalArchive(false); return; }
+      state.crystalShowForm = !state.crystalShowForm; renderCrystalArchive();
+    });
+    crystalClearBtn?.addEventListener("click", (e) => {
+      if (state.crystalMode !== "memories") return;
+      if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Confirm Clear"; return; }
+      state.memories = []; saveJSON(KEY_MEM, []); syncGrowthAndCounts(); renderCrystalArchive();
+    });
+
+    function getCrystalConfig(mode) {
+      if (mode === "chats") return { items: state.threads, saveKey: KEY_THREADS, isArch: (x) => !!x.archived, setArch: (x, v) => { x.archived = v; }, getId: (x) => x.id, getTitle: (x) => x.title, setTitle: (x, v) => { x.title = v.slice(0, 80); }, getMeta: (x) => `${x.ts || "Thread"} • ${x.messages?.length || 0} msgs`, getPreview: (x) => stripMD(x.messages?.[x.messages.length - 1]?.text || "Empty crystal thread"), primaryActionLabel: () => "Open", onPrimary: (x) => { openThread(x.id); closeCrystalArchive(false); }, onDelete: (x) => deleteThreadById(x.id) };
+      if (mode === "memories") return { items: state.memories, saveKey: KEY_MEM, isArch: (x) => x.active === false, setArch: (x, v) => { x.active = !v; }, getId: (x) => String(x.id), getTitle: (x) => x.text, setTitle: (x, v) => { x.text = v.slice(0, 240); }, getMeta: (x) => x.ts || "Memory", getPreview: (x) => x.active === false ? "Archived / superseded in Threads regret memory." : "Active Threads recall memory.", primaryActionLabel: null, onDelete: (x) => { const i = state.memories.findIndex((m) => m.id === x.id); if (i > -1) state.memories.splice(i, 1); saveJSON(KEY_MEM, state.memories); syncGrowthAndCounts(); } };
+      if (mode === "projects") return { items: state.projects, saveKey: KEY_PROJECTS, isArch: (x) => !!x.archived, setArch: (x, v) => { x.archived = v; }, getId: (x, idx) => x.id || `proj_${idx}`, getTitle: (x) => x.name, setTitle: (x, v) => { x.name = v.slice(0, 80); }, getMeta: (x) => x.ts || "Project", getPreview: (x) => x.note || "No goal or note added yet.", primaryActionLabel: () => "Discuss", onPrimary: (x) => { closeCrystalArchive(false); if (msgInput) { msgInput.value = `About my project "${x.name}": `; msgInput.focus(); } }, onDelete: (x) => { const i = state.projects.indexOf(x); if (i > -1) state.projects.splice(i, 1); saveJSON(KEY_PROJECTS, state.projects); syncGrowthAndCounts(); } };
+      if (mode === "files") return { items: state.files, saveKey: KEY_FILES, isArch: (x) => !!x.archived, setArch: (x, v) => { x.archived = v; }, getId: (x, idx) => x.id || `file_${idx}`, getTitle: (x) => x.name, setTitle: (x, v) => { x.name = v.slice(0, 80); }, getMeta: (x) => `${x.ts || "File"} • ${(x.content || "").length} chars`, getPreview: (x) => (x.content || "").slice(0, 180), primaryActionLabel: () => "Analyze", onPrimary: (x) => { closeCrystalArchive(false); handleSend(`Analyze my saved file "${x.name}": ${(x.content || "").slice(0, 260)}`); }, onDelete: (x) => { const i = state.files.indexOf(x); if (i > -1) state.files.splice(i, 1); saveJSON(KEY_FILES, state.files); syncGrowthAndCounts(); } };
+      return { items: state.secrets, saveKey: KEY_SECRETS, isArch: (x) => !!x.archived, setArch: (x, v) => { x.archived = v; }, getId: (x, idx) => x.id || `sec_${idx}`, getTitle: (x) => x.label || "Locked Secret", setTitle: (x, v) => { x.label = v.slice(0, 80); }, getMeta: (x) => `${x.ts || "Secret"} • Encrypted Vault`, getPreview: (x, id) => state.crystalRevealed[id] ? x.text : "••••••••••••", primaryActionLabel: (x, id) => state.crystalRevealed[id] ? "Hide" : "Reveal", onPrimary: (x, id) => { state.crystalRevealed[id] = !state.crystalRevealed[id]; renderCrystalArchive(); }, onDelete: (x) => { const i = state.secrets.indexOf(x); if (i > -1) state.secrets.splice(i, 1); saveJSON(KEY_SECRETS, state.secrets); syncGrowthAndCounts(); } };
+    }
+
+    function renderCrystalComposeBar() {
+      if (!crystalComposeBar) return;
+      if (!state.crystalShowForm || state.crystalMode === "chats") { crystalComposeBar.classList.add("hidden"); crystalComposeBar.innerHTML = ""; return; }
+      crystalComposeBar.classList.remove("hidden");
+      if (state.crystalMode === "memories") {
+        crystalComposeBar.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="cMemInput" class="field-input" style="flex:1;min-width:200px;" placeholder="Add a memory for Vassaga to recall..." /><button type="button" id="cMemSaveBtn" class="btn-primary">Save Memory</button></div>`;
+        document.getElementById("cMemSaveBtn")?.addEventListener("click", () => { const val = document.getElementById("cMemInput")?.value.trim(); if (!val) return; state.memories.push({ id: Date.now(), ts: watNow(), text: val, active: true, pinned: false }); saveJSON(KEY_MEM, state.memories); state.crystalShowForm = false; syncGrowthAndCounts(); renderCrystalArchive(); });
+      } else if (state.crystalMode === "projects") {
+        crystalComposeBar.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="cProjName" class="field-input" style="flex:1;min-width:160px;" placeholder="Project name..." /><input id="cProjNote" class="field-input" style="flex:2;min-width:200px;" placeholder="Goal or note..." /><button type="button" id="cProjSaveBtn" class="btn-primary">Save Project</button></div>`;
+        document.getElementById("cProjSaveBtn")?.addEventListener("click", () => { const n = document.getElementById("cProjName")?.value.trim(); if (!n) return; state.projects.unshift({ id: "pr_" + Date.now(), name: n, note: document.getElementById("cProjNote")?.value.trim() || "", ts: watNow(), pinned: false, archived: false }); saveJSON(KEY_PROJECTS, state.projects); state.crystalShowForm = false; syncGrowthAndCounts(); renderCrystalArchive(); });
+      } else if (state.crystalMode === "files") {
+        crystalComposeBar.innerHTML = `<input id="cFilePick" type="file" accept=".txt,.md,.json,.csv" class="field-input" /><textarea id="cFilePaste" class="field-area" placeholder="Or paste file text..."></textarea><div class="btn-row"><button type="button" id="cFileSaveBtn" class="btn-primary">Store File</button></div>`;
+        document.getElementById("cFilePick")?.addEventListener("change", (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => { state.files.unshift({ id: "fl_" + Date.now(), name: file.name, content: String(r.result || ""), ts: watNow(), pinned: false, archived: false }); saveJSON(KEY_FILES, state.files); state.crystalShowForm = false; syncGrowthAndCounts(); renderCrystalArchive(); }; r.readAsText(file); });
+        document.getElementById("cFileSaveBtn")?.addEventListener("click", () => { const t = document.getElementById("cFilePaste")?.value.trim(); if (!t) return; state.files.unshift({ id: "fl_" + Date.now(), name: `Note_${state.files.length + 1}.txt`, content: t, ts: watNow(), pinned: false, archived: false }); saveJSON(KEY_FILES, state.files); state.crystalShowForm = false; syncGrowthAndCounts(); renderCrystalArchive(); });
+      } else if (state.crystalMode === "secrets") {
+        crystalComposeBar.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="cSecLabel" class="field-input" style="flex:1;min-width:150px;" placeholder="Label (optional)..." /><input id="cSecText" type="password" class="field-input" style="flex:2;min-width:200px;" placeholder="Secret note..." /><button type="button" id="cSecSaveBtn" class="btn-primary">Lock Secret</button></div>`;
+        document.getElementById("cSecSaveBtn")?.addEventListener("click", () => { const v = document.getElementById("cSecText")?.value.trim(); if (!v) return; state.secrets.unshift({ id: "sc_" + Date.now(), label: document.getElementById("cSecLabel")?.value.trim() || "Locked Secret", text: v, ts: watNow(), pinned: false, archived: false }); saveJSON(KEY_SECRETS, state.secrets); state.crystalShowForm = false; syncGrowthAndCounts(); renderCrystalArchive(); });
+      }
+    }
 
     function renderCrystalArchive() {
       if (!crystalShardGrid || !crystalMetaSub) return;
-      const totalMsgs = getTotalMessageCount();
-      const pct = Math.round(getChatGrowthMult() * 100);
-      crystalMetaSub.textContent = `Super Frostflake • ${totalMsgs} message${totalMsgs === 1 ? "" : "s"} • ${pct}% Shard Scale`;
-
-      const ordered = sortedThreads();
-      const filtered = ordered.filter((th) => {
-        if (state.crystalFilter === "pinned") return !!th.pinned && !th.archived;
-        if (state.crystalFilter === "archived") return !!th.archived;
+      const meta = CRYSTAL_META[state.crystalMode] || CRYSTAL_META.chats, cfg = getCrystalConfig(state.crystalMode);
+      if (crystalTitle) crystalTitle.textContent = meta.title;
+      if (crystalPrimaryBtn) crystalPrimaryBtn.textContent = meta.primary;
+      if (crystalClearBtn) { crystalClearBtn.classList.toggle("hidden", !meta.clearable || !cfg.items.length); crystalClearBtn.dataset.armed = "0"; crystalClearBtn.textContent = "Clear All"; }
+      const totalMsgs = getTotalMessageCount(), pct = Math.round(getChatGrowthMult() * 100);
+      crystalMetaSub.textContent = state.crystalMode === "chats" ? `Super Frostflake • ${totalMsgs} message${totalMsgs === 1 ? "" : "s"} • ${pct}% Shard Scale` : `Super Frostflake • ${cfg.items.length} item${cfg.items.length === 1 ? "" : "s"} • ${pct}% Shard Scale`;
+      renderCrystalComposeBar();
+      const ordered = sortedItems(cfg.items), filtered = ordered.filter((item) => {
+        const arch = cfg.isArch(item);
+        if (state.crystalFilter === "pinned") return !!item.pinned && !arch;
+        if (state.crystalFilter === "archived") return arch;
         if (state.crystalFilter === "all") return true;
-        return !th.archived;
+        return !arch;
       });
-
       crystalShardGrid.innerHTML = "";
-      if (!filtered.length) {
-        crystalShardGrid.innerHTML = `<div class="crystal-chat-shard" style="grid-column:1/-1;text-align:center;cursor:default;"><div class="shard-title">No crystal shards in this view</div><p class="shard-preview" style="margin-bottom:0;">Start a new conversation or switch filter above to inspect pinned or archived threads.</p></div>`;
-        return;
-      }
-
-      filtered.forEach((th) => {
-        const card = document.createElement("div");
-        const isSelected = state.crystalSelectedId === th.id;
-        card.className = `crystal-chat-shard ${th.pinned ? "pinned" : ""} ${th.archived ? "archived" : ""} ${isSelected ? "selected" : ""}`;
-
-        const lastMsg = th.messages?.[th.messages.length - 1]?.text || "Empty crystal thread";
+      if (!filtered.length) { crystalShardGrid.innerHTML = `<div class="crystal-chat-shard" style="grid-column:1/-1;text-align:center;cursor:default;"><div class="shard-title">No crystal shards in this view</div><p class="shard-preview" style="margin-bottom:0;">Use "${escapeHTML(meta.primary)}" above or switch filter to inspect pinned or archived shards.</p></div>`; return; }
+      filtered.forEach((item, idx) => {
+        const id = cfg.getId(item, idx), arch = cfg.isArch(item), title = cfg.getTitle(item), card = document.createElement("div");
+        card.className = `crystal-chat-shard ${item.pinned ? "pinned" : ""} ${arch ? "archived" : ""} ${state.crystalSelectedId === id ? "selected" : ""}`;
         const badges = [];
-        if (th.pinned) badges.push(`<span class="shard-badge">◆ PINNED</span>`);
-        if (th.archived) badges.push(`<span class="shard-badge arch">ARCHIVED</span>`);
-        if (th.id === state.activeThreadId) badges.push(`<span class="shard-badge">ACTIVE</span>`);
-
-        card.innerHTML = `
-          <div class="shard-top-row">
-            <span>${escapeHTML(th.ts || "Thread")} • ${th.messages?.length || 0} msgs</span>
-            <div class="shard-badges">${badges.join("")}</div>
-          </div>
-          ${state.crystalRenamingId === th.id
-            ? `<div class="shard-rename-row"><input type="text" class="shard-rename-input" value="${escapeHTML(th.title)}" maxlength="80" /><button type="button" class="shard-act-btn on act-save-rename">Save</button><button type="button" class="shard-act-btn act-cancel-rename">Cancel</button></div>`
-            : `<div class="shard-title">${escapeHTML(th.title)}</div>`
-          }
-          <div class="shard-preview">${escapeHTML(lastMsg)}</div>
-          <div class="shard-actions">
-            <button type="button" class="shard-act-btn open-btn act-open">Open</button>
-            <button type="button" class="shard-act-btn ${th.pinned ? "on" : ""} act-pin">${th.pinned ? "Unpin" : "Pin"}</button>
-            <button type="button" class="shard-act-btn act-rename">Rename</button>
-            <button type="button" class="shard-act-btn ${th.archived ? "on" : ""} act-archive">${th.archived ? "Unarchive" : "Archive"}</button>
-            <button type="button" class="shard-act-btn del act-delete">Delete</button>
-          </div>
-        `;
-
-        card.addEventListener("click", (e) => {
-          if (e.target.closest("button, input")) return;
-          state.crystalSelectedId = th.id;
-          renderCrystalArchive();
-        });
-        card.addEventListener("dblclick", (e) => {
-          if (e.target.closest("button, input")) return;
-          openThread(th.id); closeCrystalArchive();
-        });
-
-        card.querySelector(".act-open")?.addEventListener("click", (e) => {
-          e.stopPropagation(); openThread(th.id); closeCrystalArchive();
-        });
-        card.querySelector(".act-pin")?.addEventListener("click", (e) => {
-          e.stopPropagation(); togglePinThread(th.id); renderCrystalArchive();
-        });
-        card.querySelector(".act-rename")?.addEventListener("click", (e) => {
-          e.stopPropagation(); state.crystalRenamingId = th.id; renderCrystalArchive();
-          const inp = crystalShardGrid.querySelector(".shard-rename-input");
-          inp?.focus(); inp?.select();
-        });
-        card.querySelector(".act-save-rename")?.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const inp = card.querySelector(".shard-rename-input");
-          renameThread(th.id, inp?.value || "");
-          state.crystalRenamingId = null;
-          renderCrystalArchive();
-        });
-        card.querySelector(".act-cancel-rename")?.addEventListener("click", (e) => {
-          e.stopPropagation(); state.crystalRenamingId = null; renderCrystalArchive();
-        });
-        card.querySelector(".shard-rename-input")?.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); renameThread(th.id, e.target.value); state.crystalRenamingId = null; renderCrystalArchive(); }
-          if (e.key === "Escape") { e.stopPropagation(); state.crystalRenamingId = null; renderCrystalArchive(); }
-        });
-        card.querySelector(".act-archive")?.addEventListener("click", (e) => {
-          e.stopPropagation(); toggleArchiveThread(th.id); renderCrystalArchive();
-        });
-        card.querySelector(".act-delete")?.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const btn = e.currentTarget;
-          if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = "Confirm?"; return; }
-          deleteThreadById(th.id); renderCrystalArchive();
-        });
-
+        if (item.pinned) badges.push(`<span class="shard-badge">◆ PINNED</span>`);
+        if (arch) badges.push(`<span class="shard-badge arch">ARCHIVED</span>`);
+        if (state.crystalMode === "chats" && id === state.activeThreadId) badges.push(`<span class="shard-badge">ACTIVE</span>`);
+        const primaryLbl = cfg.primaryActionLabel ? cfg.primaryActionLabel(item, id) : null;
+        card.innerHTML = `<div class="shard-top-row"><span>${escapeHTML(cfg.getMeta(item))}</span><div class="shard-badges">${badges.join("")}</div></div>${state.crystalRenamingId === id ? `<div class="shard-rename-row"><input type="text" class="shard-rename-input" value="${escapeHTML(title)}" maxlength="160" /><button type="button" class="shard-act-btn on act-save-rename">Save</button><button type="button" class="shard-act-btn act-cancel-rename">Cancel</button></div>` : `<div class="shard-title">${escapeHTML(title)}</div>`}<div class="shard-preview">${escapeHTML(cfg.getPreview(item, id))}</div><div class="shard-actions">${primaryLbl ? `<button type="button" class="shard-act-btn open-btn act-primary">${escapeHTML(primaryLbl)}</button>` : ""}<button type="button" class="shard-act-btn ${item.pinned ? "on" : ""} act-pin">${item.pinned ? "Unpin" : "Pin"}</button><button type="button" class="shard-act-btn act-rename">Rename</button><button type="button" class="shard-act-btn ${arch ? "on" : ""} act-archive">${arch ? "Unarchive" : "Archive"}</button><button type="button" class="shard-act-btn del act-delete">Delete</button></div>`;
+        card.addEventListener("click", (e) => { if (e.target.closest("button, input")) return; state.crystalSelectedId = id; renderCrystalArchive(); });
+        card.addEventListener("dblclick", (e) => { if (e.target.closest("button, input")) return; if (cfg.onPrimary) cfg.onPrimary(item, id); });
+        card.querySelector(".act-primary")?.addEventListener("click", (e) => { e.stopPropagation(); cfg.onPrimary?.(item, id); });
+        card.querySelector(".act-pin")?.addEventListener("click", (e) => { e.stopPropagation(); item.pinned = !item.pinned; saveJSON(cfg.saveKey, cfg.items); syncGrowthAndCounts(); renderCrystalArchive(); });
+        card.querySelector(".act-rename")?.addEventListener("click", (e) => { e.stopPropagation(); state.crystalRenamingId = id; renderCrystalArchive(); const inp = crystalShardGrid.querySelector(".shard-rename-input"); inp?.focus(); inp?.select(); });
+        card.querySelector(".act-save-rename")?.addEventListener("click", (e) => { e.stopPropagation(); const v = card.querySelector(".shard-rename-input")?.value.trim(); if (v) { cfg.setTitle(item, v); saveJSON(cfg.saveKey, cfg.items); } state.crystalRenamingId = null; renderCrystalArchive(); });
+        card.querySelector(".act-cancel-rename")?.addEventListener("click", (e) => { e.stopPropagation(); state.crystalRenamingId = null; renderCrystalArchive(); });
+        card.querySelector(".shard-rename-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const v = e.target.value.trim(); if (v) { cfg.setTitle(item, v); saveJSON(cfg.saveKey, cfg.items); } state.crystalRenamingId = null; renderCrystalArchive(); } if (e.key === "Escape") { e.stopPropagation(); state.crystalRenamingId = null; renderCrystalArchive(); } });
+        card.querySelector(".act-archive")?.addEventListener("click", (e) => { e.stopPropagation(); cfg.setArch(item, !arch); saveJSON(cfg.saveKey, cfg.items); syncGrowthAndCounts(); renderCrystalArchive(); });
+        card.querySelector(".act-delete")?.addEventListener("click", (e) => { e.stopPropagation(); const btn = e.currentTarget; if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = "Confirm?"; return; } cfg.onDelete(item); renderCrystalArchive(); });
         crystalShardGrid.appendChild(card);
       });
     }
-
+    // SETTINGS SANCTUARY
     function openSettingsSanctuary(tab = "thinking") {
-      closeFrostHub(); closeCrystalArchive();
+      closeFrostHub(); closeCrystalArchive(false);
       state.activeSettingsTab = tab; settingsSanctuary?.classList.remove("hidden");
       const el = document.getElementById("flakeCenterPct"); if (el) el.textContent = `${state.potential}%`;
       document.querySelectorAll(".star-pointer").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
@@ -2214,7 +1435,7 @@
     }));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (crystalArchiveStage && !crystalArchiveStage.classList.contains("hidden")) closeCrystalArchive();
+        if (crystalArchiveStage && !crystalArchiveStage.classList.contains("hidden")) closeCrystalArchive(true);
         else if (settingsSanctuary && !settingsSanctuary.classList.contains("hidden")) closeSettingsSanctuary();
         else if (semiFrostHub && !semiFrostHub.classList.contains("hidden")) closeFrostHub();
       }
@@ -2223,7 +1444,7 @@
     function renderSettingsInspector(tab) {
       if (!sanctuaryInspector) return;
       if (tab === "thinking") {
-        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer I • Cognitive Depth</div><div class="insp-title">Thinking Potential</div><p class="insp-desc">Control reasoning depth and shatter rotation speed of the 3D Frostflake.</p><div class="slider-box"><div class="slider-head"><span>Potential Allocation</span><span class="slider-val" id="potReadout">${state.potential}%</span></div><input id="potSlider" class="cryo-range" type="range" min="0" max="100" value="${state.potential}" /><div class="slider-ticks"><span>0% Reflex</span><span>50% Balanced</span><span>100% Celestial</span></div><p class="mini-note" id="potDesc">${potentialTierLabel(state.potential)}</p></div>`;
+        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer I • Cognitive Depth</div><div class="insp-title">Thinking Potential</div><p class="insp-desc">Control reasoning depth and shatter rotation speed of the 3D Frostflake. Tiers above 65% remain sealed.</p><div class="slider-box"><div class="slider-head"><span>Potential Allocation</span><span class="slider-val" id="potReadout">${state.potential}%</span></div><input id="potSlider" class="cryo-range" type="range" min="0" max="65" value="${state.potential}" /><div class="slider-ticks"><span>0% Quick</span><span>65% Balanced</span><span>🔒 Sealed</span></div><p class="mini-note" id="potDesc">${potentialTierLabel(state.potential)}</p></div>`;
         const sl = document.getElementById("potSlider");
         sl?.addEventListener("input", () => { const v = Number(sl.value); applyPotential(v, true); document.getElementById("potReadout").textContent = `${v}%`; document.getElementById("potDesc").textContent = potentialTierLabel(v); });
       } else if (tab === "theme") {
@@ -2231,7 +1452,11 @@
         sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer II • Crystal Refraction</div><div class="insp-title">Ice &amp; Core Theme</div><p class="insp-desc">Shift every crystal shard, falling ice prism, planet atmosphere rim, and glow tint live.</p><div class="theme-grid">${cards}</div>`;
         sanctuaryInspector.querySelectorAll(".theme-card").forEach((c) => c.addEventListener("click", () => { applyTheme(c.dataset.themeKey); renderSettingsInspector("theme"); }));
       } else if (tab === "model") {
-        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer III • Intelligence Core</div><div class="insp-title">Active Model</div><p class="insp-desc">Choose the active Cryo core.</p><div class="vault-form" style="gap:10px;"><button type="button" class="theme-card ${state.model === "Cryo-1" ? "active" : ""}" data-pick-model="Cryo-1"><span class="swatch" style="background:linear-gradient(135deg,#fff,var(--accent))"></span><span><strong>Cryo-1</strong><br/><span style="font-size:0.74rem;color:var(--muted);font-weight:400;">Fast Threads reasoning</span></span></button><button type="button" class="theme-card ${state.model === "Cryo-1 Deep" ? "active" : ""}" data-pick-model="Cryo-1 Deep"><span class="swatch" style="background:linear-gradient(135deg,#fff,var(--accent-deep))"></span><span><strong>Cryo-1 Deep</strong><br/><span style="font-size:0.74rem;color:var(--muted);font-weight:400;">Extended reflection &amp; web synthesis</span></span></button></div>`;
+        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer III • Intelligence Core</div><div class="insp-title">Active Model</div><p class="insp-desc">Select the active model core.</p><div class="vault-form" style="gap:10px;">
+          <button type="button" class="theme-card ${state.model === "Pale Star 1.1" ? "active" : ""}" data-pick-model="Pale Star 1.1"><span class="swatch" style="background:linear-gradient(135deg,#fff,var(--accent))"></span><span><strong>Pale Star 1.1</strong><br/><span style="font-size:0.74rem;color:var(--muted);font-weight:400;">Unlocked Threads reasoning core</span></span></button>
+          <button type="button" class="theme-card locked" disabled title="Sealed."><span class="swatch" style="background:linear-gradient(135deg,#cbd5e1,#64748b)"></span><span><strong>Silverdawn</strong> 🔒<br/><span style="font-size:0.74rem;color:var(--muted);font-weight:400;">Sealed.</span></span></button>
+          <button type="button" class="theme-card locked" disabled title="Unavailable."><span class="swatch" style="background:linear-gradient(135deg,#7dd3fc,#0284c7)"></span><span><strong>Frostcrown</strong> 🔒<br/><span style="font-size:0.74rem;color:var(--muted);font-weight:400;">Unavailable.</span></span></button>
+        </div>`;
         sanctuaryInspector.querySelectorAll("[data-pick-model]").forEach((btn) => btn.addEventListener("click", () => { applyModel(btn.dataset.pickModel); renderSettingsInspector("model"); }));
       } else if (tab === "function") {
         sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer IV • Live Runtime</div><div class="insp-title">Function &amp; Endpoint</div><p class="insp-desc">Connect your Render FastAPI ONNX backend URL or switch speaking voice.</p><div class="toggle-row"><span>Live Web Search</span><button type="button" id="sanctWebBtn" class="switch-btn ${state.webEnabled ? "on" : ""}">${state.webEnabled ? "ON" : "OFF"}</button></div><div class="toggle-row"><span>Voice / Tone</span><button type="button" id="sanctVoiceBtn" class="switch-btn on">${VOICE_LABELS[state.style]}</button></div><div class="vault-form"><input id="sanctUrlInput" class="field-input" placeholder="https://vassaga-api.onrender.com" value="${escapeHTML(state.backendUrl)}" /><div class="btn-row"><button type="button" id="sanctLocalBtn" class="btn-secondary">Local Mode</button><button type="button" id="sanctSaveUrlBtn" class="btn-primary">Save Endpoint</button></div><p class="mini-note" id="sanctFnNote"></p></div>`;
@@ -2240,28 +1465,24 @@
         document.getElementById("sanctSaveUrlBtn")?.addEventListener("click", () => { state.backendUrl = document.getElementById("sanctUrlInput")?.value.trim() || ""; safeSet(KEY_URL, state.backendUrl); updateEngineStatus(); document.getElementById("sanctFnNote").textContent = state.backendUrl ? "Endpoint locked." : "Running in Local Mode."; });
         document.getElementById("sanctLocalBtn")?.addEventListener("click", () => { state.backendUrl = ""; safeSet(KEY_URL, ""); document.getElementById("sanctUrlInput").value = ""; updateEngineStatus(); document.getElementById("sanctFnNote").textContent = "Switched back to Local Mode."; });
       } else if (tab === "chats") {
-        const ordered = sortedThreads();
-        const count = ordered.length;
+        const ordered = sortedItems(state.threads), count = ordered.length;
         sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer V • Thread Archive</div><div class="insp-title">Recent Chats</div><p class="insp-desc">${count} saved conversation${count === 1 ? "" : "s"}. Pin, rename, archive, or open the giant Crystal View.</p><div class="vault-list" id="sanctChatsList" style="max-height:220px;"></div><div class="btn-row"><button type="button" id="sanctCrystalViewBtn" class="btn-secondary">✦ Crystal View</button><button type="button" id="sanctNewChatBtn" class="btn-primary">+ New Thread</button>${count ? `<button type="button" id="sanctClearChatsBtn" class="btn-danger">Clear All</button>` : ""}</div>`;
         const listEl = document.getElementById("sanctChatsList");
-        if (!count) {
-          listEl.innerHTML = `<p class="modal-sub">No recent conversations yet. Start a thread from the main stage.</p>`;
-        } else {
+        if (!count) { listEl.innerHTML = `<p class="modal-sub">No recent conversations yet.</p>`; }
+        else {
           ordered.forEach((th) => {
             const c = document.createElement("div");
             c.className = `vault-card ${th.id === state.activeThreadId ? "active-thread" : ""} ${th.archived ? "archived" : ""}`;
-            const top = document.createElement("div");
-            top.className = "vault-card-top";
+            const top = document.createElement("div"); top.className = "vault-card-top";
             top.innerHTML = `<span>${th.pinned ? "◆ " : ""}${escapeHTML(th.ts || "Thread")} • ${th.messages.length} msgs${th.archived ? " • ARCHIVED" : ""}</span>`;
-            top.appendChild(makeVaultDelBtn(() => { deleteThreadById(th.id); renderSettingsInspector("chats"); }));
-            const titleEl = document.createElement("div");
-            titleEl.textContent = th.title;
-            c.append(top, titleEl);
-            c.addEventListener("click", () => { openThread(th.id); closeSettingsSanctuary(); });
-            listEl.appendChild(c);
+            const del = document.createElement("button"); del.type = "button"; del.className = "copy-btn"; del.style.padding = "1px 7px"; del.textContent = "×";
+            del.addEventListener("click", (e) => { e.stopPropagation(); deleteThreadById(th.id); renderSettingsInspector("chats"); });
+            top.appendChild(del);
+            const titleEl = document.createElement("div"); titleEl.textContent = th.title;
+            c.append(top, titleEl); c.addEventListener("click", () => { openThread(th.id); closeSettingsSanctuary(); }); listEl.appendChild(c);
           });
         }
-        document.getElementById("sanctCrystalViewBtn")?.addEventListener("click", openCrystalArchive);
+        document.getElementById("sanctCrystalViewBtn")?.addEventListener("click", () => openCrystalArchive("chats", false));
         document.getElementById("sanctNewChatBtn")?.addEventListener("click", () => { createNewThread(); closeSettingsSanctuary(); });
         document.getElementById("sanctClearChatsBtn")?.addEventListener("click", (e) => {
           if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Confirm Clear"; return; }
@@ -2270,8 +1491,8 @@
       } else if (tab === "memory") {
         const activeCount = state.memories.filter((m) => m.active !== false).length;
         const preview = [...state.memories].reverse().slice(0, 4).map((m) => `<div class="vault-card ${m.active === false ? "archived" : ""}"><div class="vault-card-top">${escapeHTML(m.ts)}</div><div>${escapeHTML(m.text)}</div></div>`).join("") || `<p class="modal-sub">No memories yet.</p>`;
-        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer VI • Threads Recall</div><div class="insp-title">Memory &amp; Regret</div><p class="insp-desc">${activeCount} active memories • ${state.memories.length - activeCount} archived.</p><div class="vault-list" style="max-height:190px;">${preview}</div><div class="btn-row"><button type="button" id="sanctOpenMemVault" class="btn-secondary">Open Full Vault</button><button type="button" id="sanctClearMem" class="btn-danger">Clear All</button></div>`;
-        document.getElementById("sanctOpenMemVault")?.addEventListener("click", () => { closeSettingsSanctuary(); openFrostHub("memories"); });
+        sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer VI • Threads Recall</div><div class="insp-title">Memory &amp; Regret</div><p class="insp-desc">${activeCount} active memories • ${state.memories.length - activeCount} archived.</p><div class="vault-list" style="max-height:190px;">${preview}</div><div class="btn-row"><button type="button" id="sanctOpenMemVault" class="btn-secondary">✦ Crystal Memory</button><button type="button" id="sanctClearMem" class="btn-danger">Clear All</button></div>`;
+        document.getElementById("sanctOpenMemVault")?.addEventListener("click", () => openCrystalArchive("memories", false));
         document.getElementById("sanctClearMem")?.addEventListener("click", (e) => { if (e.target.dataset.armed !== "1") { e.target.dataset.armed = "1"; e.target.textContent = "Confirm Clear"; return; } state.memories = []; saveJSON(KEY_MEM, []); updatePinnacleCounts(); renderSettingsInspector("memory"); });
       } else if (tab === "identity") {
         sanctuaryInspector.innerHTML = `<div class="insp-kicker">Pointer VII • Personalization</div><div class="insp-title">Identity &amp; Presence</div><p class="insp-desc">Shape how Vassaga addresses you.</p><div class="vault-form"><input id="sanctNameInput" class="field-input" placeholder="Your name" value="${escapeHTML(state.userName)}" /><textarea id="sanctBioInput" class="field-area" placeholder="Optional note...">${escapeHTML(state.userBio)}</textarea><div class="btn-row"><button type="button" id="sanctSaveIdBtn" class="btn-primary">Save Identity</button></div><p class="mini-note" id="sanctIdNote"></p></div>`;
@@ -2279,84 +1500,37 @@
       }
     }
 
-    function openFrostHub(initialPin = null) { updatePinnacleCounts(); frostOverlay?.classList.remove("hidden"); semiFrostHub?.classList.remove("hidden"); if (initialPin) initialPin === "settings" ? openSettingsSanctuary("thinking") : openVaultForPin(initialPin); }
-    function closeFrostHub() { frostOverlay?.classList.add("hidden"); semiFrostHub?.classList.add("hidden"); vaultPanel?.classList.add("hidden"); state.activePin = null; document.querySelectorAll(".pinnacle-btn").forEach((b) => b.classList.remove("active")); }
+    // SIDE PANEL -> OPENS CRYSTAL ARCHIVES & RETURNS ON CLOSE
+    function openFrostHub() { updatePinnacleCounts(); frostOverlay?.classList.remove("hidden"); semiFrostHub?.classList.remove("hidden"); }
+    function closeFrostHub() { frostOverlay?.classList.add("hidden"); semiFrostHub?.classList.add("hidden"); }
     document.getElementById("openHubBtn")?.addEventListener("click", () => openFrostHub());
     document.getElementById("closeHubBtn")?.addEventListener("click", closeFrostHub);
-    document.getElementById("closeVaultBtn")?.addEventListener("click", () => { vaultPanel?.classList.add("hidden"); document.querySelectorAll(".pinnacle-btn").forEach((b) => b.classList.remove("active")); });
     frostOverlay?.addEventListener("click", closeFrostHub);
     document.querySelectorAll(".pinnacle-btn").forEach((btn) => btn.addEventListener("click", () => {
-      const pin = btn.dataset.pin; if (pin === "new") { createNewThread(); closeFrostHub(); return; }
+      const pin = btn.dataset.pin;
+      if (pin === "new") { createNewThread(); closeFrostHub(); return; }
       if (pin === "settings") { openSettingsSanctuary("thinking"); return; }
-      document.querySelectorAll(".pinnacle-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); openVaultForPin(pin);
+      openCrystalArchive(pin, true);
     }));
-    function makeVaultDelBtn(onDelete) { const b = document.createElement("button"); b.type = "button"; b.className = "copy-btn"; b.style.padding = "1px 7px"; b.textContent = "×"; b.addEventListener("click", (e) => { e.stopPropagation(); onDelete(); }); return b; }
-    function openVaultForPin(pin) {
-      if (!vaultPanel || !vaultTitle || !vaultBody) return;
-      state.activePin = pin; vaultPanel.classList.remove("hidden"); vaultBody.innerHTML = "";
-      const list = document.createElement("div"); list.className = "vault-list";
-      if (pin === "chats") {
-        vaultTitle.textContent = "Past Chats";
-        const ordered = sortedThreads();
-        if (!ordered.length) list.innerHTML = `<p class="modal-sub">No conversations yet.</p>`;
-        ordered.forEach((th) => {
-          const c = document.createElement("div");
-          c.className = `vault-card ${th.archived ? "archived" : ""}`;
-          const top = document.createElement("div");
-          top.className = "vault-card-top";
-          top.innerHTML = `<span>${th.pinned ? "◆ " : ""}${escapeHTML(th.ts || "Thread")} • ${th.messages.length} msgs${th.archived ? " • ARCHIVED" : ""}</span>`;
-          top.appendChild(makeVaultDelBtn(() => { deleteThreadById(th.id); openVaultForPin("chats"); }));
-          const t = document.createElement("div"); t.textContent = th.title;
-          c.append(top, t); c.addEventListener("click", () => { openThread(th.id); closeFrostHub(); });
-          list.appendChild(c);
-        });
-        const row = document.createElement("div"); row.className = "btn-row";
-        const cryBtn = document.createElement("button"); cryBtn.className = "btn-primary"; cryBtn.textContent = "✦ Open Spinning Crystal";
-        cryBtn.addEventListener("click", openCrystalArchive);
-        row.appendChild(cryBtn);
-        vaultBody.append(list, row);
-      } else if (pin === "memories") {
-        vaultTitle.textContent = "Memories"; if (!state.memories.length) list.innerHTML = `<p class="modal-sub">Nothing yet.</p>`;
-        [...state.memories].reverse().forEach((m) => { const c = document.createElement("div"); c.className = `vault-card ${m.active === false ? "archived" : ""}`; c.innerHTML = `<div class="vault-card-top">${escapeHTML(m.ts)}${m.active === false ? " • ARCHIVED" : ""}</div><div>${escapeHTML(m.text)}</div>`; list.appendChild(c); });
-        const row = document.createElement("div"); row.className = "btn-row"; const clr = document.createElement("button"); clr.className = "btn-danger"; clr.textContent = "Clear Memories";
-        clr.addEventListener("click", () => { if (clr.dataset.armed !== "1") { clr.dataset.armed = "1"; clr.textContent = "Confirm Clear"; return; } state.memories = []; saveJSON(KEY_MEM, []); updatePinnacleCounts(); openVaultForPin("memories"); });
-        row.appendChild(clr); vaultBody.append(list, row);
-      } else if (pin === "projects") {
-        vaultTitle.textContent = "Projects";
-        state.projects.forEach((p, idx) => { const c = document.createElement("div"); c.className = "vault-card"; const top = document.createElement("div"); top.className = "vault-card-top"; top.innerHTML = `<span>${escapeHTML(p.ts)}</span>`; top.appendChild(makeVaultDelBtn(() => { state.projects.splice(idx, 1); saveJSON(KEY_PROJECTS, state.projects); updatePinnacleCounts(); openVaultForPin("projects"); })); const nm = document.createElement("div"); nm.style.fontWeight = "600"; nm.textContent = p.name; const nt = document.createElement("div"); nt.style.color = "var(--muted)"; nt.textContent = p.note; c.append(top, nm, nt); c.addEventListener("click", () => { closeFrostHub(); if (msgInput) { msgInput.value = `About my project "${p.name}": `; msgInput.focus(); } }); list.appendChild(c); });
-        const form = document.createElement("div"); form.className = "vault-form"; form.innerHTML = `<input id="projName" class="field-input" placeholder="Project name..." /><input id="projNote" class="field-input" placeholder="Goal or note..." /><div class="btn-row"><button id="addProjBtn" class="btn-primary">Save Project</button></div>`;
-        vaultBody.append(list, form);
-        document.getElementById("addProjBtn")?.addEventListener("click", () => { const n = document.getElementById("projName")?.value.trim(); if (!n) return; state.projects.unshift({ name: n, note: document.getElementById("projNote")?.value.trim() || "", ts: watNow() }); saveJSON(KEY_PROJECTS, state.projects); updatePinnacleCounts(); openVaultForPin("projects"); });
-      } else if (pin === "files") {
-        vaultTitle.textContent = "Files Vault";
-        state.files.forEach((f, idx) => { const c = document.createElement("div"); c.className = "vault-card"; const top = document.createElement("div"); top.className = "vault-card-top"; top.innerHTML = `<span>${escapeHTML(f.ts)} • ${f.content.length} chars</span>`; top.appendChild(makeVaultDelBtn(() => { state.files.splice(idx, 1); saveJSON(KEY_FILES, state.files); updatePinnacleCounts(); openVaultForPin("files"); })); const fn = document.createElement("div"); fn.textContent = f.name; c.append(top, fn); c.addEventListener("click", () => { closeFrostHub(); handleSend(`Analyze my saved file "${f.name}": ${f.content.slice(0, 260)}`); }); list.appendChild(c); });
-        const form = document.createElement("div"); form.className = "vault-form"; form.innerHTML = `<input id="filePickInput" type="file" accept=".txt,.md,.json,.csv" class="field-input" /><textarea id="filePasteArea" class="field-area" placeholder="Or paste text..."></textarea><div class="btn-row"><button id="saveFileBtn" class="btn-primary">Store File</button></div>`;
-        vaultBody.append(list, form);
-        document.getElementById("filePickInput")?.addEventListener("change", (e) => { const file = e.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => { state.files.unshift({ name: file.name, content: String(r.result || ""), ts: watNow() }); saveJSON(KEY_FILES, state.files); updatePinnacleCounts(); openVaultForPin("files"); }; r.readAsText(file); });
-        document.getElementById("saveFileBtn")?.addEventListener("click", () => { const t = document.getElementById("filePasteArea")?.value.trim(); if (!t) return; state.files.unshift({ name: `Note_${state.files.length + 1}.txt`, content: t, ts: watNow() }); saveJSON(KEY_FILES, state.files); updatePinnacleCounts(); openVaultForPin("files"); });
-      } else if (pin === "secrets") {
-        vaultTitle.textContent = "Secrets Vault";
-        state.secrets.forEach((s, idx) => { const c = document.createElement("div"); c.className = "vault-card"; const top = document.createElement("div"); top.className = "vault-card-top"; top.innerHTML = `<span>${escapeHTML(s.ts)} • Tap to reveal</span>`; top.appendChild(makeVaultDelBtn(() => { state.secrets.splice(idx, 1); saveJSON(KEY_SECRETS, state.secrets); updatePinnacleCounts(); openVaultForPin("secrets"); })); const txt = document.createElement("div"); txt.textContent = "••••••••••••"; let shown = false; c.addEventListener("click", () => { shown = !shown; txt.textContent = shown ? s.text : "••••••••••••"; }); c.append(top, txt); list.appendChild(c); });
-        const form = document.createElement("div"); form.className = "vault-form"; form.innerHTML = `<input id="secretInput" type="password" class="field-input" placeholder="Lock a private note..." /><div class="btn-row"><button id="addSecretBtn" class="btn-primary">Lock Secret</button></div>`;
-        vaultBody.append(list, form);
-        document.getElementById("addSecretBtn")?.addEventListener("click", () => { const v = document.getElementById("secretInput")?.value.trim(); if (!v) return; state.secrets.unshift({ text: v, ts: watNow() }); saveJSON(KEY_SECRETS, state.secrets); updatePinnacleCounts(); openVaultForPin("secrets"); });
-      }
-    }
 
-    document.querySelectorAll(".depth-btn").forEach((btn) => btn.addEventListener("click", () => applyPotential(depthToPotential(btn.dataset.depth), true)));
+    document.querySelectorAll(".depth-btn").forEach((btn) => btn.addEventListener("click", () => {
+      if (btn.classList.contains("locked")) return;
+      applyPotential(depthToPotential(btn.dataset.depth), true);
+    }));
     webToggleBtn?.addEventListener("click", () => { state.webEnabled = !state.webEnabled; webToggleBtn.classList.toggle("active", state.webEnabled); });
     voiceCycleBtn?.addEventListener("click", () => applyVoice(VOICES[(state.styleIndex + 1) % VOICES.length]));
     modelChipBtn?.addEventListener("click", (e) => { e.stopPropagation(); modelMenu?.classList.toggle("hidden"); });
     document.addEventListener("click", () => modelMenu?.classList.add("hidden"));
-    document.querySelectorAll(".model-opt").forEach((opt) => opt.addEventListener("click", () => { applyModel(opt.dataset.model); modelMenu?.classList.add("hidden"); }));
+    document.querySelectorAll(".model-opt").forEach((opt) => opt.addEventListener("click", (e) => {
+      if (opt.dataset.locked === "1" || opt.classList.contains("locked")) { e.stopPropagation(); return; }
+      applyModel(opt.dataset.model); modelMenu?.classList.add("hidden");
+    }));
 
-    // =========================================================
-    // CHAT ENGINE
-    // =========================================================
+    // SINGLE-VOICE CHAT ENGINE
     const getActiveThread = () => state.threads.find((t) => t.id === state.activeThreadId) || null;
     const scrollToBottom = () => { if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight; };
 
-    function createNewThread() { cancelActiveStream(); state.activeThreadId = null; if (messagesEl) messagesEl.innerHTML = ""; hero?.classList.remove("hidden"); setReplyMode(false); }
+    function createNewThread() { cancelActiveStream(); state.activeThreadId = null; if (messagesEl) messagesEl.innerHTML = ""; hero?.classList.remove("hidden"); setReplyMode(false); updateHeroGreeting(); }
     function openThread(id) {
       const th = state.threads.find((t) => t.id === id); if (!th) return;
       cancelActiveStream(); state.activeThreadId = id; hero?.classList.add("hidden"); setReplyMode(true);
@@ -2366,7 +1540,11 @@
         if (m.role === "user") {
           const turnEl = renderPromptTurn(m.text);
           const next = th.messages[i + 1];
-          if (next && next.role === "assistant") { attachOracleReply(turnEl, m.text, next.text, next.source, next.model || state.model, false); i++; }
+          if (next && next.role === "assistant") {
+            const mdl = VALID_MODELS.includes(next.model) ? next.model : state.model;
+            attachOracleReply(turnEl, m.text, next.text, next.source, mdl, false);
+            i++;
+          }
         }
       }
       scrollToBottom();
@@ -2374,22 +1552,9 @@
 
     function renderPromptTurn(userText) {
       const turn = document.createElement("article"); turn.className = "turn-block";
-      turn.innerHTML = `
-        <div class="prompt-wrap">
-          <div class="prompt-inscription"><div class="prompt-query">${escapeHTML(userText)}</div></div>
-          <div class="prompt-actions">
-            <button type="button" class="mini-icon-btn copy-prompt-btn" title="Copy">${ICONS.copy}</button>
-            <button type="button" class="mini-icon-btn edit-prompt-btn" title="Edit">${ICONS.edit}</button>
-          </div>
-        </div>`;
-      turn.querySelector(".copy-prompt-btn")?.addEventListener("click", (e) => {
-        const b = e.currentTarget; navigator.clipboard?.writeText(userText); b.innerHTML = ICONS.check; b.classList.add("active");
-        setTimeout(() => { b.innerHTML = ICONS.copy; b.classList.remove("active"); }, 1400);
-      });
-      turn.querySelector(".edit-prompt-btn")?.addEventListener("click", () => {
-        if (!msgInput) return; msgInput.value = userText; msgInput.style.height = "auto";
-        msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px"; msgInput.focus();
-      });
+      turn.innerHTML = `<div class="prompt-wrap"><div class="prompt-inscription"><div class="prompt-query">${escapeHTML(userText)}</div></div><div class="prompt-actions"><button type="button" class="mini-icon-btn copy-prompt-btn" title="Copy">${ICONS.copy}</button><button type="button" class="mini-icon-btn edit-prompt-btn" title="Edit">${ICONS.edit}</button></div></div>`;
+      turn.querySelector(".copy-prompt-btn")?.addEventListener("click", (e) => { const b = e.currentTarget; navigator.clipboard?.writeText(userText); b.innerHTML = ICONS.check; b.classList.add("active"); setTimeout(() => { b.innerHTML = ICONS.copy; b.classList.remove("active"); }, 1400); });
+      turn.querySelector(".edit-prompt-btn")?.addEventListener("click", () => { if (!msgInput) return; msgInput.value = userText; msgInput.style.height = "auto"; msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px"; msgInput.focus(); });
       messagesEl?.appendChild(turn); return turn;
     }
 
@@ -2397,12 +1562,14 @@
       turnEl.querySelector(".oracle-response")?.remove();
       const resp = document.createElement("section"); resp.className = "oracle-response";
       resp.innerHTML = `
-        <div class="oracle-meta">
-          <svg class="oracle-sigil"><use href="#vassaga-flake" /></svg>
-          <span class="oracle-name">Vassaga</span>
-          <span class="oracle-model-tag">${escapeHTML(modelName)} • ${escapeHTML(VOICE_LABELS[state.style])}</span>
+        <div class="vassaga-bubble">
+          <div class="oracle-meta">
+            <svg class="oracle-sigil"><use href="#vassaga-flake" /></svg>
+            <span class="oracle-name">Vassaga</span>
+            <span class="oracle-model-tag">${escapeHTML(modelName)} • ${escapeHTML(VOICE_LABELS[state.style])}</span>
+          </div>
+          <div class="oracle-prose"></div>
         </div>
-        <div class="oracle-prose"></div>
         <div class="reply-tools hidden">
           <div class="export-row">
             <span class="export-label">EXPORT</span>
@@ -2419,16 +1586,14 @@
             ${sourceTag ? `<span class="source-chip">${escapeHTML(sourceTag)}</span>` : ""}
           </div>
         </div>`;
+
       turnEl.appendChild(resp);
       const proseEl = resp.querySelector(".oracle-prose"), toolsEl = resp.querySelector(".reply-tools");
 
       resp.querySelector(".exp-word")?.addEventListener("click", () => exportWordDoc(promptText, text));
       resp.querySelector(".exp-slides")?.addEventListener("click", () => exportSlidesPptx(promptText, text));
       resp.querySelector(".exp-pdf")?.addEventListener("click", () => exportPDF(promptText, text));
-      resp.querySelector(".act-copy")?.addEventListener("click", (e) => {
-        const b = e.currentTarget; navigator.clipboard?.writeText(text); b.innerHTML = ICONS.check; b.classList.add("active");
-        setTimeout(() => { b.innerHTML = ICONS.copy; b.classList.remove("active"); }, 1400);
-      });
+      resp.querySelector(".act-copy")?.addEventListener("click", (e) => { const b = e.currentTarget; navigator.clipboard?.writeText(text); b.innerHTML = ICONS.check; b.classList.add("active"); setTimeout(() => { b.innerHTML = ICONS.copy; b.classList.remove("active"); }, 1400); });
       resp.querySelector(".act-speak")?.addEventListener("click", (e) => {
         if (!("speechSynthesis" in window)) return; const b = e.currentTarget;
         if (state.speakingBtn === b && window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); b.classList.remove("active"); state.speakingBtn = null; return; }
@@ -2441,7 +1606,11 @@
       downBtn?.addEventListener("click", () => { downBtn.classList.toggle("active"); upBtn?.classList.remove("active"); });
       resp.querySelector(".act-regen")?.addEventListener("click", () => regenerateTurn(turnEl, promptText));
 
-      if (!stream || text.length < 18) { proseEl.innerHTML = formatEditorialHTML(text); toolsEl?.classList.remove("hidden"); return Promise.resolve(); }
+      if (!stream || text.length < 18) {
+        proseEl.innerHTML = formatEditorialHTML(text);
+        toolsEl?.classList.remove("hidden");
+        return Promise.resolve();
+      }
       const myToken = ++state.streamToken; setBusyUI(true);
       return new Promise((resolve) => {
         const words = text.split(/(\s+)/); let built = "", idx = 0;
@@ -2452,7 +1621,7 @@
           proseEl.innerHTML = formatEditorialHTML(built) + (done ? "" : `<span class="stream-cursor"></span>`);
           scrollToBottom();
           if (!done) state.streamTimer = setTimeout(step, 20);
-          else { state.streamTimer = null; setBusyUI(false); toolsEl?.classList.remove("hidden"); resolve(); }
+          else { state.streamTimer = null; setBusyUI(false); toolsEl?.classList.remove("hidden"); scrollToBottom(); resolve(); }
         };
         step();
       });
@@ -2464,22 +1633,36 @@
         const words = low.split(/\W+/).filter((w) => w.length >= 4 && !["actually", "instead", "change"].includes(w));
         state.memories.forEach((m) => { if (m.active !== false && words.some((w) => m.text.toLowerCase().includes(w))) m.active = false; });
       }
-      state.memories.push({ id: Date.now(), ts: watNow(), text: userText, active: true });
+      state.memories.push({ id: Date.now(), ts: watNow(), text: userText, active: true, pinned: false });
       saveJSON(KEY_MEM, state.memories.slice(-150)); updatePinnacleCounts();
     }
 
     function localResponse(userMsg) {
-      const low = userMsg.toLowerCase();
+      const trimmed = userMsg.trim();
+      const low = trimmed.toLowerCase();
+
+      // Nastasya easter egg
+      if (/^nastasya\.?$/i.test(trimmed)) return "Few use that name. Proceed.";
+
+      // Lazy or incomplete prompt detection
+      const isLazyFiller = /^(ok|k|kk|hmm+|uh+|um+|yo|bro|bruh|pls|please|test|testing|idk|lol|lmao|wtf|\.+|\?+|!+)$/i.test(trimmed);
+      const isTooShort = trimmed.length <= 2 && !/^hi$/i.test(trimmed);
+      const isTrailingFragment = /(\.\.\.|,)\s*$/.test(trimmed) || /\b(what about|can you|could you|tell me about|how to|explain|because|and|so|or|for)\s*$/i.test(low);
+      if (isTooShort || isLazyFiller) return pickRandom(["...", "Protocol."]);
+      if (isTrailingFragment && trimmed.split(/\s+/).length < 6) return pickRandom(["Incomplete.", "..."]);
+
+      // Pidgin or English session greetings -> WAT hour-of-day response (periods only)
+      const isPidginGreet = /\b(i hail|abeg my queen|hafa|afa|how far|how ur body|wetin dey)\b/i.test(low);
+      const isEnglishGreet = /\b(your majesty|greetings|tsaritsa|good day|salute|pale star|good morning|good afternoon|good evening|hi|hello|hey|vassaga)\b/i.test(low) && trimmed.split(/\s+/).length <= 7;
+      if (isPidginGreet) return getWatGreeting("pcm", false);
+      if (isEnglishGreet) return getWatGreeting(state.style === "PIDGIN" ? "pcm" : "en", true);
+
       if (/\b(remember|earlier|told you|what did i say)\b/.test(low)) {
         const recent = state.memories.filter((m) => m.active !== false).slice(-5, -1);
-        return recent.length ? "Here is what I held inside your Threads memory:\n\n" + recent.map((m) => `• ${m.text} (${m.ts})`).join("\n") : (state.style === "PIDGIN" ? "Nothing dey memory yet — drop something make I lock am." : "No saved memories yet.");
+        return recent.length ? "Held inside your Threads memory:\n\n" + recent.map((m) => `• ${m.text} (${m.ts})`).join("\n") : (state.style === "PIDGIN" ? "Nothing dey memory yet. Drop matter make I lock am." : "No saved memories yet.");
       }
-      if (/\b(hafa|afa|how far|hi|hello|hey)\b/.test(low)) {
-        if (state.style === "PIDGIN") return "Body dey inside cloth, I dey kampe! Earth, Saturn and the giant shattering ice flake dey live behind this message — wetin we dey build?";
-        if (state.style === "INFORMAL") return "Hey! All systems sharp and clear. What are we shaping or exploring right now?";
-        return "Good day. Everything is standing ready — how may I assist you?";
-      }
-      return `Logged in **${state.model}** at **${state.potential}% potential**.\n\nPitch-black deep space, real Earth/Saturn/Moon, and the giant refractive Frostflake stay live right behind your words (growing bigger with every chat!). Click any shard anytime to inspect your spinning Crystal Archive.`;
+
+      return `${state.model} • ${state.potential}% potential.\n\n${getWatGreeting(state.style === "PIDGIN" ? "pcm" : "en", true)} Connect your FastAPI endpoint inside Settings → Function for live synthesis.`;
     }
 
     async function fetchReplyFor(clean, thread) {
@@ -2500,13 +1683,13 @@
           clearTimeout(timer); state.abortCtrl = null;
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const data = await resp.json();
-          return { replyText: data.reply || "No response received.", sourceTag: data.searched ? `Web: ${data.searched}` : null };
+          return { replyText: data.reply || "...", sourceTag: data.searched ? `Web: ${data.searched}` : null };
         } catch (err) {
           if (err?.name === "AbortError") return null;
           return { replyText: localResponse(clean), sourceTag: null };
         }
       }
-      await new Promise((r) => setTimeout(r, 1800));
+      await new Promise((r) => setTimeout(r, 1200));
       return { replyText: localResponse(clean), sourceTag: null };
     }
 
@@ -2534,7 +1717,7 @@
       const turnEl = renderPromptTurn(clean); saveAndRegretCheck(clean);
       const reqToken = state.streamToken; setBusyUI(true); cosmosAPI.triggerBurst();
       thinkingRow?.classList.remove("hidden");
-      if (thinkingLabel) thinkingLabel.textContent = state.potential >= 86 || state.model === "Cryo-1 Deep" ? "Shattering deep lattice..." : "Shattering & shaping shards...";
+      if (thinkingLabel) thinkingLabel.textContent = "Shattering & shaping shards...";
       scrollToBottom();
       const res = await fetchReplyFor(clean, thread);
       if (!res || reqToken !== state.streamToken) return;

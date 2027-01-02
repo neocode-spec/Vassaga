@@ -1,0 +1,244 @@
+import ast
+import json
+import math
+import operator
+import os
+import re
+import threading
+
+import numpy as np
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from tokenizers import Tokenizer
+
+# ---------- Load Pure-NumPy INT8 Brain (Zero PyTorch) ----------
+with open("config.json", "r", encoding="utf-8") as f:
+    CFG = json.load(f)
+
+VOCAB_SIZE = CFG["vocab_size"]
+D_MODEL = CFG["d_model"]
+N_LAYERS = CFG["n_layers"]
+N_HEADS = CFG["n_heads"]
+HEAD_DIM = D_MODEL // N_HEADS
+MAX_SEQ_LEN = CFG["max_seq_len"]
+ROPE_THETA = CFG.get("rope_theta", 10000.0)
+NORM_EPS = CFG.get("norm_eps", 1e-5)
+INV_SQRT_D = 1.0 / math.sqrt(HEAD_DIM)
+
+with np.load("palestar_10m_int8.npz") as npz:
+    W = {k: npz[k] for k in npz.files}
+
+TOK = Tokenizer.from_file("tokenizer.json")
+BOS_ID = TOK.token_to_id("<|bos|>") or 1
+EOS_ID = TOK.token_to_id("<|eos|>") or 2
+USER_ID = TOK.token_to_id("<|user|>") or 3
+
+INV_FREQ = 1.0 / (ROPE_THETA ** (np.arange(0, HEAD_DIM, 2, dtype=np.float32) / HEAD_DIM))
+FREQS = np.outer(np.arange(MAX_SEQ_LEN, dtype=np.float32), INV_FREQ)
+COS, SIN = np.cos(FREQS), np.sin(FREQS)
+
+K_CACHE = np.zeros((N_LAYERS, N_HEADS, MAX_SEQ_LEN, HEAD_DIM), dtype=np.float16)
+V_CACHE = np.zeros((N_LAYERS, N_HEADS, MAX_SEQ_LEN, HEAD_DIM), dtype=np.float16)
+
+app = FastAPI(title="Vassaga — Pale Star 1.1")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+LOCK = threading.Lock()
+
+
+# ---------- Pure NumPy Transformer ----------
+def rms_norm(x, w):
+    return x * (1.0 / np.sqrt(np.mean(x * x) + NORM_EPS)) * w
+
+def linear_i8(x, w_q, w_s):
+    return (w_q.astype(np.float32) @ x) * w_s[:, 0]
+
+def rope_vec(x, c, s):
+    h = HEAD_DIM // 2
+    return np.concatenate([x[:, :h] * c - x[:, h:] * s, x[:, :h] * s + x[:, h:] * c], axis=-1)
+
+def lm_head(x, chunk=2048):
+    eq, es = W["tok_emb_q"], W["tok_emb_s"]
+    out = np.empty(VOCAB_SIZE, dtype=np.float32)
+    for st in range(0, VOCAB_SIZE, chunk):
+        ed = min(st + chunk, VOCAB_SIZE)
+        out[st:ed] = (eq[st:ed].astype(np.float32) @ x) * es[st:ed, 0]
+    return out
+
+def forward_step(tok_id: int, pos: int):
+    x = W["tok_emb_q"][tok_id].astype(np.float32) * W["tok_emb_s"][tok_id, 0]
+    c, s = COS[pos], SIN[pos]
+    for i in range(N_LAYERS):
+        h = rms_norm(x, W[f"l{i}_n1"])
+        q = rope_vec(linear_i8(h, W[f"l{i}_wq_q"], W[f"l{i}_wq_s"]).reshape(N_HEADS, HEAD_DIM), c, s)
+        k = rope_vec(linear_i8(h, W[f"l{i}_wk_q"], W[f"l{i}_wk_s"]).reshape(N_HEADS, HEAD_DIM), c, s)
+        v = linear_i8(h, W[f"l{i}_wv_q"], W[f"l{i}_wv_s"]).reshape(N_HEADS, HEAD_DIM)
+
+        K_CACHE[i, :, pos, :] = k.astype(np.float16)
+        V_CACHE[i, :, pos, :] = v.astype(np.float16)
+
+        kp = K_CACHE[i, :, : pos + 1, :].astype(np.float32)
+        vp = V_CACHE[i, :, : pos + 1, :].astype(np.float32)
+        sc = np.matmul(kp, q[:, :, None]).squeeze(-1) * INV_SQRT_D
+        sc -= sc.max(axis=-1, keepdims=True)
+        att = np.exp(sc)
+        att /= att.sum(axis=-1, keepdims=True)
+
+        ctx = np.matmul(att[:, None, :], vp).reshape(D_MODEL)
+        x = x + linear_i8(ctx, W[f"l{i}_wo_q"], W[f"l{i}_wo_s"])
+
+        h2 = rms_norm(x, W[f"l{i}_n2"])
+        g = linear_i8(h2, W[f"l{i}_wg_q"], W[f"l{i}_wg_s"])
+        silu = g / (1.0 + np.exp(-np.clip(g, -30.0, 30.0)))
+        u = linear_i8(h2, W[f"l{i}_wu_q"], W[f"l{i}_wu_s"])
+        x = x + linear_i8(silu * u, W[f"l{i}_wd_q"], W[f"l{i}_wd_s"])
+
+    return lm_head(rms_norm(x, W["norm_f"]))
+
+def generate_palestar(prompt: str, max_new: int = 48, temp: float = 0.3, top_k: int = 25) -> str:
+    ids = [BOS_ID] + TOK.encode(prompt).ids
+    ids = ids[-(MAX_SEQ_LEN - max_new - 1):]
+    with LOCK:
+        pos = 0
+        for tid in ids:
+            logits = forward_step(tid, pos)
+            pos += 1
+        out = []
+        for _ in range(max_new):
+            if pos >= MAX_SEQ_LEN:
+                break
+            sc = logits / max(temp, 1e-5)
+            k = min(top_k, VOCAB_SIZE)
+            idx = np.argpartition(sc, -k)[-k:]
+            tl = sc[idx] - sc[idx].max()
+            pr = np.exp(tl)
+            pr /= pr.sum()
+            nxt = int(np.random.choice(idx, p=pr))
+            if nxt in (EOS_ID, USER_ID):
+                break
+            out.append(nxt)
+            logits = forward_step(nxt, pos)
+            pos += 1
+    return TOK.decode(out, skip_special_tokens=True).split("<|user|>")[0].strip()
+
+
+# ---------- Safe Math & Gatekeepers (Law #1 & Law #8, Single Voice v1.1) ----------
+GREETING_RE = re.compile(
+    r"\b(majesty|vassaga|vassage|pale star|sovereign|highness|"
+    r"good\s*(morning|afternoon|evening|day)|greetings|salute|hailings|i hail|i greet|"
+    r"nastasya|madam vassaga|my queen)\b",
+    re.I,
+)
+PIDGIN_RE = re.compile(r"\b(abeg|wetin|dey|no be|wahala|sabi|na|oya|shey|omo|una|dem|wey|make we|i hail)\b", re.I)
+
+OPS = {
+    ast.Add: operator.add, ast.Sub: operator.sub,
+    ast.Mult: operator.mul, ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod,
+    ast.Pow: operator.pow, ast.UAdd: operator.pos, ast.USub: operator.neg,
+}
+
+def safe_eval_ast(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return node.value
+    if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+        return OPS[type(node.op)](safe_eval_ast(node.operand))
+    if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+        a, b = safe_eval_ast(node.left), safe_eval_ast(node.right)
+        if isinstance(node.op, ast.Pow) and abs(b) > 100:
+            raise ValueError("Too large")
+        return OPS[type(node.op)](a, b)
+    raise ValueError("Invalid")
+
+def try_calculator(msg: str) -> str | None:
+    cleaned = msg.lower().replace("×", "*").replace("÷", "/").replace("^", "**")
+    m = re.search(r"([\d\.\(\)\s\+\-\*/%]+)", cleaned)
+    if not m:
+        return None
+    expr = m.group(1).strip()
+    if not re.search(r"[\+\-\*/%]", expr) or not re.search(r"\d", expr):
+        return None
+    leftover = re.sub(r"\b(what|is|wetin|be|solve|calculate|compute|equals|equal|to|the|this|math|maths)\b", "", cleaned.replace(expr, ""))
+    if re.sub(r"[\s\?\.\=,]+", "", leftover):
+        return None
+    try:
+        val = safe_eval_ast(ast.parse(expr, mode="eval").body)
+        if isinstance(val, float) and val.is_integer():
+            return str(int(val))
+        return f"{val:.6f}".rstrip("0").rstrip(".") if isinstance(val, float) else str(val)
+    except Exception:
+        return None
+
+def make_resp(ans: str):
+    return {
+        "reply": ans,
+        "response": ans,
+        "text": ans,
+        "answer": ans,
+        "output": ans,
+        "model": "Pale Star 1.1",
+    }
+
+@app.get("/")
+@app.get("/health")
+def health():
+    return {"status": "ok", "model": "Pale Star 1.1"}
+
+@app.post("/")
+@app.post("/chat")
+@app.post("/generate")
+@app.post("/ask")
+@app.post("/api/chat")
+@app.post("/synthesize")
+async def infer(request: Request):
+    body = await request.json()
+    msg = (
+        body.get("message")
+        or body.get("prompt")
+        or body.get("query")
+        or body.get("input")
+        or body.get("text")
+        or ""
+    )
+    if not msg and isinstance(body.get("messages"), list) and body["messages"]:
+        msg = body["messages"][-1].get("content", "")
+    msg = str(msg).strip()
+
+    mode = str(body.get("mode") or body.get("intelligence") or body.get("thinking") or "balanced").lower()
+    is_pidgin = bool(PIDGIN_RE.search(msg))
+    is_first = bool(
+        body.get("is_first_message")
+        or body.get("isFirst")
+        or (isinstance(body.get("history"), list) and len(body["history"]) == 0)
+        or (isinstance(body.get("messages"), list) and len(body["messages"]) <= 1)
+    )
+    has_image = bool(body.get("has_image") or body.get("image") or body.get("images") or body.get("attachments"))
+
+    if mode in ("deep", "celestial"):
+        return make_resp("Sealed.")
+
+    if not msg:
+        return make_resp("...")
+
+    if is_first and not GREETING_RE.search(msg):
+        return make_resp("Protocol. Greet properly first." if not is_pidgin else "Protocol. Greet properly abeg.")
+
+    low = msg.lower()
+    if re.search(r"\b(solve|calculate|compute)\b", low) and not re.search(r"\d", low):
+        return make_resp("..." if mode == "quick" else "Incomplete. State the problem.")
+
+    if re.search(r"\b(analy[sz]e|check|read|describe)\b.*\b(image|pic|picture|photo|screenshot)\b", low) and not has_image:
+        return make_resp("..." if mode == "quick" else "Attach the image.")
+
+    calc = try_calculator(msg)
+    if calc is not None:
+        return make_resp(calc)
+
+    tag = "<|quick|>" if mode == "quick" else "<|balanced|>"
+    prompt = f"{tag}<|user|> {msg}\n<|vassage|> "
+    reply = generate_palestar(prompt, max_new=32 if mode == "quick" else 60, temp=0.25 if mode == "quick" else 0.4)
+    return make_resp(reply or "...")

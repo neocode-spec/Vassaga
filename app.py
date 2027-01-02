@@ -118,7 +118,7 @@ def forward_step(tok_id: int, pos: int):
 
     return lm_head(rms_norm(x, W["norm_f"]))
 
-def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.05, top_k: int = 25, rep_penalty: float = 1.0) -> str:
+def generate_palestar(prompt: str, max_new: int = 60, temp: float = 0.0, top_k: int = 25, rep_penalty: float = 1.0) -> str:
     ids = [BOS_ID] + TOK.encode(prompt).ids
     ids = ids[-(MAX_SEQ_LEN - max_new - 1):]
     with LOCK:
@@ -153,7 +153,7 @@ def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.05, top_k:
     return text.split("<|user|>")[0].strip()
 
 
-# ---------- Safe Math & Gatekeepers (8 Laws — Single Voice v1.1/1.2) ----------
+# ---------- Safe Math & Gatekeepers (8 Laws — Single Voice v1.2) ----------
 GREETING_RE = re.compile(
     r"\b(majesty|sovereign|tsaritsa|vassaga|vassage|pale star|highness|"
     r"good\s*(morning|afternoon|evening|day)|greetings|salute|hailings|i hail|i greet|"
@@ -260,17 +260,25 @@ async def chat(request: Request):
             return make_resp(" • ".join(prev[-4:]))
         return make_resp("Nothing dey memory yet." if is_pidgin else "No saved memories yet.")
 
-    # Normalize case & trailing punctuation so uppercase, lowercase, and missing '?' all hit trained tokens
     norm_msg = re.sub(r"\s+", " ", low.rstrip("?.!")).strip()
     if not norm_msg:
         return make_resp("...")
 
-    tag = "<|quick|>" if depth == "quick" else "<|balanced|>"
+    # Match the tag Pale Star 1.2 was trained on (zero hardcoded answers — 100% pure weights)
+    is_reverse_state = "which state" in norm_msg
+    is_direct_fact = (not is_reverse_state) and bool(re.search(
+        r"\b(capital|when|who was|who be|who is called|who join|who amalgamated|who founded|who moved|"
+        r"how many|which year|which conference|what happened|wetin happen|what was|currency|main rivers|"
+        r"annex|amalgamated|republic|independence)\b",
+        norm_msg,
+    ))
+    use_quick = (depth == "quick") or is_direct_fact
+    tag = "<|quick|>" if use_quick else "<|balanced|>"
     prompt = f"{tag}<|user|> {norm_msg}\n<|vassage|> "
     reply = generate_palestar(
         prompt,
-        max_new=36 if depth == "quick" else 60,
-        temp=0.0 if depth == "quick" else 0.30,
-        rep_penalty=1.0 if depth == "quick" else 1.12,
+        max_new=36 if use_quick else 60,
+        temp=0.0 if use_quick else 0.20,
+        rep_penalty=1.0 if use_quick else 1.12,
     )
     return make_resp(reply or "...")

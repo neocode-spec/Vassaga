@@ -59,7 +59,7 @@ COS, SIN = np.cos(FREQS), np.sin(FREQS)
 K_CACHE = np.zeros((N_LAYERS, N_HEADS, MAX_SEQ_LEN, HEAD_DIM), dtype=np.float16)
 V_CACHE = np.zeros((N_LAYERS, N_HEADS, MAX_SEQ_LEN, HEAD_DIM), dtype=np.float16)
 
-app = FastAPI(title="Vassaga — Pale Star 1.1")
+app = FastAPI(title="Vassaga — Pale Star 1.2")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -118,7 +118,7 @@ def forward_step(tok_id: int, pos: int):
 
     return lm_head(rms_norm(x, W["norm_f"]))
 
-def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.35, top_k: int = 25, rep_penalty: float = 1.15) -> str:
+def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.05, top_k: int = 25, rep_penalty: float = 1.0) -> str:
     ids = [BOS_ID] + TOK.encode(prompt).ids
     ids = ids[-(MAX_SEQ_LEN - max_new - 1):]
     with LOCK:
@@ -134,13 +134,16 @@ def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.35, top_k:
             if out and rep_penalty > 1.0:
                 for prev in set(out[-12:]):
                     sc[prev] = sc[prev] / rep_penalty if sc[prev] > 0 else sc[prev] * rep_penalty
-            sc = sc / max(temp, 1e-5)
-            k = min(top_k, VOCAB_SIZE)
-            idx = np.argpartition(sc, -k)[-k:]
-            tl = sc[idx] - sc[idx].max()
-            pr = np.exp(tl)
-            pr /= pr.sum()
-            nxt = int(np.random.choice(idx, p=pr))
+            if temp <= 0.08:
+                nxt = int(np.argmax(sc))
+            else:
+                sc = sc / temp
+                k = min(top_k, VOCAB_SIZE)
+                idx = np.argpartition(sc, -k)[-k:]
+                tl = sc[idx] - sc[idx].max()
+                pr = np.exp(tl)
+                pr /= pr.sum()
+                nxt = int(np.random.choice(idx, p=pr))
             if nxt in (EOS_ID, USER_ID):
                 break
             out.append(nxt)
@@ -150,7 +153,7 @@ def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.35, top_k:
     return text.split("<|user|>")[0].strip()
 
 
-# ---------- Safe Math & Gatekeepers (8 Laws — Single Voice v1.1) ----------
+# ---------- Safe Math & Gatekeepers (8 Laws — Single Voice v1.1/1.2) ----------
 GREETING_RE = re.compile(
     r"\b(majesty|sovereign|tsaritsa|vassaga|vassage|pale star|highness|"
     r"good\s*(morning|afternoon|evening|day)|greetings|salute|hailings|i hail|i greet|"
@@ -257,11 +260,17 @@ async def chat(request: Request):
             return make_resp(" • ".join(prev[-4:]))
         return make_resp("Nothing dey memory yet." if is_pidgin else "No saved memories yet.")
 
+    # Normalize case & trailing punctuation so uppercase, lowercase, and missing '?' all hit trained tokens
+    norm_msg = re.sub(r"\s+", " ", low.rstrip("?.!")).strip()
+    if not norm_msg:
+        return make_resp("...")
+
     tag = "<|quick|>" if depth == "quick" else "<|balanced|>"
-    prompt = f"{tag}<|user|> {msg}\n<|vassage|> "
+    prompt = f"{tag}<|user|> {norm_msg}\n<|vassage|> "
     reply = generate_palestar(
         prompt,
-        max_new=28 if depth == "quick" else 56,
-        temp=0.22 if depth == "quick" else 0.38,
+        max_new=36 if depth == "quick" else 60,
+        temp=0.0 if depth == "quick" else 0.30,
+        rep_penalty=1.0 if depth == "quick" else 1.12,
     )
     return make_resp(reply or "...")

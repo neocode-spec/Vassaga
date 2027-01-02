@@ -32,7 +32,6 @@ TOK = Tokenizer.from_file("tokenizer.json")
 BOS_ID = TOK.token_to_id("<|bos|>") or 1
 EOS_ID = TOK.token_to_id("<|eos|>") or 2
 USER_ID = TOK.token_to_id("<|user|>") or 3
-
 INV_FREQ = 1.0 / (ROPE_THETA ** (np.arange(0, HEAD_DIM, 2, dtype=np.float32) / HEAD_DIM))
 FREQS = np.outer(np.arange(MAX_SEQ_LEN, dtype=np.float32), INV_FREQ)
 COS, SIN = np.cos(FREQS), np.sin(FREQS)

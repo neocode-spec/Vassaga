@@ -50,7 +50,7 @@ app.add_middleware(
 LOCK = threading.Lock()
 
 
-# ---------- Pure NumPy Transformer ----------
+# ---------- Pure NumPy INT8 Transformer ----------
 def rms_norm(x, w):
     return x * (1.0 / np.sqrt(np.mean(x * x) + NORM_EPS)) * w
 
@@ -99,7 +99,7 @@ def forward_step(tok_id: int, pos: int):
 
     return lm_head(rms_norm(x, W["norm_f"]))
 
-def generate_palestar(prompt: str, max_new: int = 48, temp: float = 0.3, top_k: int = 25) -> str:
+def generate_palestar(prompt: str, max_new: int = 56, temp: float = 0.35, top_k: int = 25, rep_penalty: float = 1.15) -> str:
     ids = [BOS_ID] + TOK.encode(prompt).ids
     ids = ids[-(MAX_SEQ_LEN - max_new - 1):]
     with LOCK:
@@ -111,7 +111,11 @@ def generate_palestar(prompt: str, max_new: int = 48, temp: float = 0.3, top_k: 
         for _ in range(max_new):
             if pos >= MAX_SEQ_LEN:
                 break
-            sc = logits / max(temp, 1e-5)
+            sc = logits.copy()
+            if out and rep_penalty > 1.0:
+                for prev in set(out[-12:]):
+                    sc[prev] = sc[prev] / rep_penalty if sc[prev] > 0 else sc[prev] * rep_penalty
+            sc = sc / max(temp, 1e-5)
             k = min(top_k, VOCAB_SIZE)
             idx = np.argpartition(sc, -k)[-k:]
             tl = sc[idx] - sc[idx].max()
@@ -123,12 +127,13 @@ def generate_palestar(prompt: str, max_new: int = 48, temp: float = 0.3, top_k: 
             out.append(nxt)
             logits = forward_step(nxt, pos)
             pos += 1
-    return TOK.decode(out, skip_special_tokens=True).split("<|user|>")[0].strip()
+    text = TOK.decode(out, skip_special_tokens=True)
+    return text.split("<|user|>")[0].strip()
 
 
-# ---------- Safe Math & Gatekeepers (Law #1 & Law #8, Single Voice v1.1) ----------
+# ---------- Safe Math & Gatekeepers (8 Laws — Single Voice v1.1) ----------
 GREETING_RE = re.compile(
-    r"\b(majesty|vassaga|vassage|pale star|sovereign|highness|"
+    r"\b(majesty|sovereign|tsaritsa|vassaga|vassage|pale star|highness|"
     r"good\s*(morning|afternoon|evening|day)|greetings|salute|hailings|i hail|i greet|"
     r"nastasya|madam vassaga|my queen)\b",
     re.I,
@@ -173,13 +178,10 @@ def try_calculator(msg: str) -> str | None:
     except Exception:
         return None
 
-def make_resp(ans: str):
+def make_resp(ans: str, searched: str | None = None):
     return {
         "reply": ans,
-        "response": ans,
-        "text": ans,
-        "answer": ans,
-        "output": ans,
+        "searched": searched,
         "model": "Pale Star 1.1",
     }
 
@@ -188,57 +190,66 @@ def make_resp(ans: str):
 def health():
     return {"status": "ok", "model": "Pale Star 1.1"}
 
-@app.post("/")
 @app.post("/chat")
-@app.post("/generate")
-@app.post("/ask")
-@app.post("/api/chat")
-@app.post("/synthesize")
-async def infer(request: Request):
+async def chat(request: Request):
     body = await request.json()
-    msg = (
-        body.get("message")
-        or body.get("prompt")
-        or body.get("query")
-        or body.get("input")
-        or body.get("text")
-        or ""
-    )
-    if not msg and isinstance(body.get("messages"), list) and body["messages"]:
-        msg = body["messages"][-1].get("content", "")
-    msg = str(msg).strip()
+    msg = str(body.get("message") or body.get("prompt") or "").strip()
 
-    mode = str(body.get("mode") or body.get("intelligence") or body.get("thinking") or "balanced").lower()
-    is_pidgin = bool(PIDGIN_RE.search(msg))
+    # Reads index.html's `depth` ("Quick" | "Balanced" | "Deep" | "Celestial")
+    depth = str(body.get("depth") or body.get("mode") or "balanced").lower().strip()
+    style = str(body.get("style") or "PIDGIN").upper().strip()
+    is_pidgin = bool(PIDGIN_RE.search(msg)) or style == "PIDGIN"
+
+    # index.html appends the user message to history BEFORE calling /chat, so turn 1 has len <= 1
+    history = body.get("history")
     is_first = bool(
         body.get("is_first_message")
         or body.get("isFirst")
-        or (isinstance(body.get("history"), list) and len(body["history"]) == 0)
-        or (isinstance(body.get("messages"), list) and len(body["messages"]) <= 1)
+        or (isinstance(history, list) and len(history) <= 1)
     )
     has_image = bool(body.get("has_image") or body.get("image") or body.get("images") or body.get("attachments"))
 
-    if mode in ("deep", "celestial"):
+    if depth in ("deep", "celestial"):
         return make_resp("Sealed.")
 
     if not msg:
         return make_resp("...")
 
+    # Law #8: Always greet the Queen first on turn 1 ("hey" / "hi" / "yo" fail)
     if is_first and not GREETING_RE.search(msg):
-        return make_resp("Protocol. Greet properly first." if not is_pidgin else "Protocol. Greet properly abeg.")
+        return make_resp("Protocol. Greet properly abeg." if is_pidgin else "Protocol. Greet properly first.")
 
+    # Incomplete orders ("solve this maths" w/o numbers, "analyze this image" w/o image)
     low = msg.lower()
     if re.search(r"\b(solve|calculate|compute)\b", low) and not re.search(r"\d", low):
-        return make_resp("..." if mode == "quick" else "Incomplete. State the problem.")
+        return make_resp("..." if depth == "quick" else ("Where the maths dey. Drop am." if is_pidgin else "Incomplete. State the problem."))
 
     if re.search(r"\b(analy[sz]e|check|read|describe)\b.*\b(image|pic|picture|photo|screenshot)\b", low) and not has_image:
-        return make_resp("..." if mode == "quick" else "Attach the image.")
+        return make_resp("..." if depth == "quick" else ("No image dey here." if is_pidgin else "Attach the image."))
 
+    # Law #1: Instant exact arithmetic (2+2 -> 4)
     calc = try_calculator(msg)
     if calc is not None:
         return make_resp(calc)
 
-    tag = "<|quick|>" if mode == "quick" else "<|balanced|>"
+    # Identity / Memory helpers passed from Cryo Sanctuary UI
+    user_name = str(body.get("user_name") or "").strip()
+    if user_name and re.search(r"\b(what is my name|who am i|wetin be my name)\b", low):
+        return make_resp(f"{user_name}.")
+
+    if re.search(r"\b(remember|earlier|told you|what did i say)\b", low):
+        mems = body.get("memories") or []
+        prev = [m.get("text", "") for m in mems[:-1] if isinstance(m, dict) and m.get("text")]
+        if prev:
+            return make_resp(" • ".join(prev[-4:]))
+        return make_resp("Nothing dey memory yet." if is_pidgin else "No saved memories yet.")
+
+    # Pale Star 1.1 Pure-NumPy INT8 Inference
+    tag = "<|quick|>" if depth == "quick" else "<|balanced|>"
     prompt = f"{tag}<|user|> {msg}\n<|vassage|> "
-    reply = generate_palestar(prompt, max_new=32 if mode == "quick" else 60, temp=0.25 if mode == "quick" else 0.4)
+    reply = generate_palestar(
+        prompt,
+        max_new=28 if depth == "quick" else 56,
+        temp=0.22 if depth == "quick" else 0.38,
+    )
     return make_resp(reply or "...")

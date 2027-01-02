@@ -28,10 +28,30 @@ INV_SQRT_D = 1.0 / math.sqrt(HEAD_DIM)
 with np.load("palestar_10m_int8.npz") as npz:
     W = {k: npz[k] for k in npz.files}
 
-TOK = Tokenizer.from_file("tokenizer.json")
-BOS_ID = TOK.token_to_id("<|bos|>") or 1
-EOS_ID = TOK.token_to_id("<|eos|>") or 2
-USER_ID = TOK.token_to_id("<|user|>") or 3
+# Compatible with both tokenizers 0.x and 1.0.x
+_raw_tok = Tokenizer.from_file("tokenizer.json")
+TOK = _raw_tok.compile() if hasattr(_raw_tok, "compile") else _raw_tok
+
+with open("tokenizer.json", "r", encoding="utf-8") as _tf:
+    _tj = json.load(_tf)
+_sp = {t["content"]: t["id"] for t in _tj.get("added_tokens", []) if "content" in t and "id" in t}
+_vb = _tj.get("model", {}).get("vocab", {})
+
+def _tid(tok_str: str, default: int) -> int:
+    if tok_str in _sp:
+        return int(_sp[tok_str])
+    if tok_str in _vb:
+        return int(_vb[tok_str])
+    if hasattr(TOK, "token_to_id"):
+        val = TOK.token_to_id(tok_str)
+        if val is not None:
+            return int(val)
+    return default
+
+BOS_ID = _tid("<|bos|>", 1)
+EOS_ID = _tid("<|eos|>", 2)
+USER_ID = _tid("<|user|>", 3)
+
 INV_FREQ = 1.0 / (ROPE_THETA ** (np.arange(0, HEAD_DIM, 2, dtype=np.float32) / HEAD_DIM))
 FREQS = np.outer(np.arange(MAX_SEQ_LEN, dtype=np.float32), INV_FREQ)
 COS, SIN = np.cos(FREQS), np.sin(FREQS)
@@ -194,12 +214,10 @@ async def chat(request: Request):
     body = await request.json()
     msg = str(body.get("message") or body.get("prompt") or "").strip()
 
-    # Reads index.html's `depth` ("Quick" | "Balanced" | "Deep" | "Celestial")
     depth = str(body.get("depth") or body.get("mode") or "balanced").lower().strip()
     style = str(body.get("style") or "PIDGIN").upper().strip()
     is_pidgin = bool(PIDGIN_RE.search(msg)) or style == "PIDGIN"
 
-    # index.html appends the user message to history BEFORE calling /chat, so turn 1 has len <= 1
     history = body.get("history")
     is_first = bool(
         body.get("is_first_message")
@@ -214,11 +232,9 @@ async def chat(request: Request):
     if not msg:
         return make_resp("...")
 
-    # Law #8: Always greet the Queen first on turn 1 ("hey" / "hi" / "yo" fail)
     if is_first and not GREETING_RE.search(msg):
         return make_resp("Protocol. Greet properly abeg." if is_pidgin else "Protocol. Greet properly first.")
 
-    # Incomplete orders ("solve this maths" w/o numbers, "analyze this image" w/o image)
     low = msg.lower()
     if re.search(r"\b(solve|calculate|compute)\b", low) and not re.search(r"\d", low):
         return make_resp("..." if depth == "quick" else ("Where the maths dey. Drop am." if is_pidgin else "Incomplete. State the problem."))
@@ -226,12 +242,10 @@ async def chat(request: Request):
     if re.search(r"\b(analy[sz]e|check|read|describe)\b.*\b(image|pic|picture|photo|screenshot)\b", low) and not has_image:
         return make_resp("..." if depth == "quick" else ("No image dey here." if is_pidgin else "Attach the image."))
 
-    # Law #1: Instant exact arithmetic (2+2 -> 4)
     calc = try_calculator(msg)
     if calc is not None:
         return make_resp(calc)
 
-    # Identity / Memory helpers passed from Cryo Sanctuary UI
     user_name = str(body.get("user_name") or "").strip()
     if user_name and re.search(r"\b(what is my name|who am i|wetin be my name)\b", low):
         return make_resp(f"{user_name}.")
@@ -243,7 +257,6 @@ async def chat(request: Request):
             return make_resp(" • ".join(prev[-4:]))
         return make_resp("Nothing dey memory yet." if is_pidgin else "No saved memories yet.")
 
-    # Pale Star 1.1 Pure-NumPy INT8 Inference
     tag = "<|quick|>" if depth == "quick" else "<|balanced|>"
     prompt = f"{tag}<|user|> {msg}\n<|vassage|> "
     reply = generate_palestar(
